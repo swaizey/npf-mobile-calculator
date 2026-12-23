@@ -1,0 +1,17 @@
+{
+  "name": "npf-mobile-calculator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "generate:vapid": "node scripts/generate-vapid-keys.mjs",
+    "prepare:deploy": "node scripts/prepare-deploy-config.mjs"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

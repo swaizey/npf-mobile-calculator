@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#153b36" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Loan Tracker" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-512.png" />
+    <title>Loan Tracker &amp; Calculator | NPF Management System</title>
+    <style>
+:root {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: #202b39;
+  background: #f4f6f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --navy: #153b36;
+  --green: #16775a;
+  --muted: #77838e;
+  --border: #e6eaee;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; background: #f4f6f9; }
+button, input, select { font: inherit; }
+
+.app-shell { min-height: 100vh; }
+.topbar {
+  height: 76px;
+  padding: 0 max(44px, calc((100vw - 1060px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border-bottom: 1px solid #e9edf0;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo { display: block; width: 110px; height: auto; flex: 0 0 auto; }
+.brand-name { color: var(--navy); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.brand-subtitle { margin-top: 3px; color: #82908e; font-size: 9px; letter-spacing: .16em; }
+.topbar-note { display: flex; align-items: center; gap: 8px; color: #727e88; font-size: 12px; }
+.status-dot { width: 7px; height: 7px; background: #28a879; border-radius: 50%; }
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.screen-nav { display: flex; align-items: center; gap: 4px; }
+.screen-tab { min-height: 36px; padding: 0 11px; color: #64736e; border: 0; border-radius: 5px; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
+.screen-tab:hover, .screen-tab[aria-current="page"] { color: #145b45; background: #edf6f1; }
+.app-screen[hidden] { display: none !important; }
+.topbar-link { color: var(--green); text-decoration: none; font-size: 12px; font-weight: 600; }
+.topbar-link:hover { color: #10543f; }
+.topbar-link span { padding-left: 4px; }
+.install-button { min-height: 36px; padding: 0 13px; color: #fff; border: 0; border-radius: 6px; background: var(--navy); cursor: pointer; font-size: 11px; font-weight: 600; }
+.install-button:hover { background: #1d5149; }
+.install-button:focus-visible { outline: 3px solid #b9dfd1; outline-offset: 2px; }
+.install-message { margin: 0 auto 18px; padding: 11px 14px; color: #344740; border: 1px solid #dbe8e1; border-radius: 7px; background: #f5faf7; font-size: 12px; line-height: 1.5; }
+
+main { width: min(970px, calc(100% - 64px)); margin: 0 auto; padding: 42px 0 54px; }
+.intro { margin: 0 0 27px 3px; }
+.eyebrow, .step-label { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .13em; }
+.intro h1 { margin: 8px 0 7px; color: #172f2c; font-family: "Manrope", sans-serif; font-size: 30px; letter-spacing: -.8px; }
+.intro p { margin: 0; color: #75808c; font-size: 13px; }
+.panel { margin-bottom: 18px; padding: 26px 29px 29px; background: #fff; border: 1px solid #e8ecef; border-radius: 12px; box-shadow: 0 3px 12px rgba(31, 51, 71, .025); }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 23px; }
+.section-heading h2 { margin: 5px 0 0; color: #20332f; font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; }
+.required-note, .section-description { color: #8a949c; font-size: 11px; }
+.section-description { margin: -13px 0 19px; }
+.text-button { padding: 6px 0; border: 0; color: #16775a; background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; }
+.text-button:hover { color: #10543f; }
+
+.template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+.template-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 75px;
+  padding: 15px 12px;
+  border: 1px solid #e4e9eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.template-option:has(input:checked) { border-color: #80b7a4; background: #f5faf7; }
+.template-option input { position: absolute; opacity: 0; pointer-events: none; }
+.checkmark { position: relative; flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; border: 1px solid #b7c1c7; border-radius: 4px; background: #fff; }
+.template-option input:checked + .checkmark { border-color: var(--green); background: var(--green); }
+.template-option input:checked + .checkmark::after { position: absolute; top: 1px; left: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); content: ""; }
+.template-option input:focus-visible + .checkmark { outline: 3px solid #b9dfd1; outline-offset: 2px; }
+.template-copy { display: grid; gap: 5px; min-width: 0; }
+.template-copy strong { color: #2b3b3a; font-size: 11px; font-weight: 600; }
+.template-copy small { color: #869098; font-size: 10px; line-height: 1.35; }
+.template-tag { margin-left: auto; color: #adb7bb; font-size: 9px; }
+
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 15px; }
+.field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #475650; font-size: 11px; font-weight: 600; }
+.field > span { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; }
+.field input, .field select {
+  width: 100%;
+  height: 39px;
+  padding: 0 11px;
+  color: #263732;
+  border: 1px solid #e0e6e8;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field textarea { width: 100%; min-height: 92px; padding: 10px 11px; color: #263732; border: 1px solid #e0e6e8; border-radius: 6px; outline: none; background: #fff; font: inherit; font-size: 12px; font-weight: 400; resize: vertical; }
+.field textarea:focus { border-color: #61a58b; box-shadow: 0 0 0 3px rgba(22, 119, 90, .09); }
+.field input:focus, .field select:focus { border-color: #61a58b; box-shadow: 0 0 0 3px rgba(22, 119, 90, .09); }
+.field input::placeholder { color: #b3bbc0; }
+.span-2 { grid-column: span 2; }
+.inline-hint { color: #9aa4aa; font-size: 9px; font-weight: 400; }
+.guarantor-card { position: relative; margin-bottom: 13px; padding: 17px; border: 1px solid #e8ecee; border-radius: 8px; background: #fbfcfc; }
+.guarantor-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; color: #344740; font-size: 11px; font-weight: 700; }
+.remove-guarantor { padding: 3px 0; color: #a45b52; border: 0; background: transparent; cursor: pointer; font-size: 10px; }
+.guarantor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+
+.form-footer { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 20px; }
+.form-message { margin: 0; color: #77838e; font-size: 12px; }
+.form-message.error { color: #b34135; }
+.form-message.success { color: #16775a; }
+.primary-button { display: flex; min-width: 223px; height: 46px; align-items: center; justify-content: space-between; gap: 24px; padding: 0 17px; color: #fff; border: 0; border-radius: 7px; background: var(--navy); cursor: pointer; font-size: 12px; font-weight: 600; box-shadow: 0 4px 9px rgba(21, 59, 54, .12); }
+.primary-button:hover { background: #1d5149; }
+.primary-button:disabled { cursor: wait; opacity: .65; }
+footer { margin-top: 25px; color: #a0a8ad; text-align: center; font-size: 10px; }
+footer span { padding: 0 5px; color: #c4cbce; }
+
+.calculator-main { width: min(970px, calc(100% - 64px)); }
+.calculator-panel { max-width: 720px; }
+.calculator-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 15px; }
+.calculator-hint { grid-column: 1 / -1; margin: -4px 0 0; color: #77838e; font-size: 11px; line-height: 1.5; }
+.calculator-submit { grid-column: 1 / -1; justify-self: end; }
+.calculator-error { grid-column: 1 / -1; margin: 0; color: #b34135; font-size: 12px; }
+.calculator-results[hidden] { display: none; }
+.calculator-print-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-bottom: 10px; }
+.calculator-print-button { min-height: 40px; padding: 0 14px; color: #16775a; border: 1px solid #9bbdaf; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; }
+.calculator-print-button:hover { background: #f3f9f6; }
+.calculator-print-button:disabled { cursor: wait; opacity: .65; }
+.calculator-save-message { margin: 0 0 20px; font-size: 12px; }
+.calculator-save-message.success { color: #16775a; }
+.calculator-save-message.error { color: #b34135; }
+.print-document + .print-document { margin-top: 32px; padding-top: 26px; border-top: 1px solid #e8ecef; }
+.key-facts-only #key-facts-results { margin-top: 18px; }
+.calculator-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.summary-item { padding: 15px; border: 1px solid #e6eaee; border-radius: 8px; background: #fbfcfc; }
+.summary-item span { display: block; color: #77838e; font-size: 10px; }
+.summary-item strong { display: block; margin-top: 7px; color: #20332f; font-family: "Manrope", sans-serif; font-size: 17px; }
+.schedule-heading { margin: 0 0 12px; color: #20332f; font-size: 13px; }
+.schedule-scroll { overflow-x: auto; }
+.schedule-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; text-align: right; white-space: nowrap; }
+.schedule-table th, .schedule-table td { padding: 13px 10px; border-bottom: 1px solid #e8ecef; }
+.schedule-table th { color: #77838e; font-weight: 600; }
+.schedule-table th:first-child, .schedule-table td:first-child,
+.schedule-table th:nth-child(2), .schedule-table td:nth-child(2) { text-align: left; }
+.schedule-table td { color: #344740; }
+.key-facts-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.key-facts-table th, .key-facts-table td { padding: 11px 12px; border-bottom: 1px solid #e8ecef; text-align: left; vertical-align: top; }
+.key-facts-table th { color: #344740; font-weight: 600; }
+.key-facts-table td { color: #20332f; text-align: right; }
+.key-facts-section-row th { padding-top: 15px; color: #16775a; background: #f3f8f5; font-size: 11px; letter-spacing: .06em; }
+.key-facts-total-row th, .key-facts-total-row td { font-weight: 700; }
+.calculator-disclaimer { margin: 14px 0 0; color: #89949a; font-size: 10px; line-height: 1.5; }
+
+.tracker-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .72fr); gap: 16px; }
+.tracker-panel { margin-bottom: 18px; }
+.tracker-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.conditional-field[hidden] { display: none; }
+.tracker-form .span-all { grid-column: 1 / -1; }
+.tracker-submit { grid-column: 1 / -1; justify-self: end; }
+.tracker-status { min-height: 18px; margin: 0; color: #77838e; font-size: 12px; }
+.tracker-status.error { color: #b34135; }
+.tracker-status.success { color: #16775a; }
+.tracker-notice { margin: 0 0 18px; padding: 11px 13px; color: #765722; border: 1px solid #eee0bc; border-radius: 6px; background: #fffaf0; font-size: 11px; line-height: 1.5; }
+.greeting-line { margin: -9px 0 18px; color: #52635e; font-size: 13px; }
+.greeting-line strong { color: #20332f; }
+.staff-welcome { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.staff-avatar { width: 54px; height: 54px; flex: 0 0 54px; object-fit: cover; border: 2px solid #e5eee9; border-radius: 50%; background: #f1f5f2; }
+.staff-welcome-copy { min-width: 0; }
+.staff-welcome-copy h2 { margin: 5px 0 0; color: #20332f; font-family: "Manrope", sans-serif; font-size: 17px; }
+.staff-welcome .text-button { margin-left: auto; white-space: nowrap; }
+.profile-dialog { width: min(440px, calc(100% - 28px)); max-width: none; padding: 0; border: 1px solid #e2e9e5; border-radius: 10px; background: #fff; box-shadow: 0 20px 70px rgba(19, 40, 33, .25); }
+.profile-dialog::backdrop { background: rgba(22, 37, 32, .58); backdrop-filter: blur(2px); }
+.profile-dialog form { padding: 25px; }
+.profile-dialog h2 { margin: 6px 0 6px; color: #20332f; font-family: "Manrope", sans-serif; font-size: 21px; }
+.profile-dialog p { margin: 0 0 19px; color: #77838e; font-size: 12px; line-height: 1.5; }
+.profile-photo-picker { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.profile-photo-preview { width: 74px; height: 74px; flex: 0 0 74px; object-fit: cover; border: 1px solid #dbe4de; border-radius: 50%; background: #f1f5f2; }
+.profile-photo-picker .field { flex: 1; }
+.profile-photo-picker input[type="file"] { height: auto; padding: 9px; font-size: 11px; }
+.profile-error { min-height: 18px; margin: 0 0 8px !important; color: #b34135 !important; }
+.profile-submit { width: 100%; min-width: 0; }
+.staff-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.staff-settings .field input { height: 37px; }
+.tracker-list { display: grid; gap: 10px; }
+.tracker-empty { margin: 0; padding: 22px 15px; color: #89949a; border: 1px dashed #dce3e3; border-radius: 7px; text-align: center; font-size: 12px; }
+.loan-item { padding: 15px; border: 1px solid #e5eae9; border-left: 3px solid #16775a; border-radius: 7px; background: #fff; }
+.loan-item.is-due { border-left-color: #bd6d34; background: #fffaf5; }
+.loan-item-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.loan-item-heading h3 { margin: 0; color: #20332f; font-size: 14px; }
+.loan-amount { flex: 0 0 auto; color: #16775a; font-size: 13px; font-weight: 700; }
+.loan-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; margin: 12px 0 0; color: #67746f; font-size: 11px; }
+.loan-meta strong { color: #344740; font-weight: 600; }
+.loan-alert { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eadfce; color: #8b542c; font-size: 11px; line-height: 1.4; }
+.loan-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+.loan-action { padding: 4px 0; color: #16775a; border: 0; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
+.loan-action.delete { color: #a45b52; }
+.tracker-heading-count { color: #82908e; font-size: 11px; font-weight: 500; }
+
+@media (max-width: 980px) {
+  main { width: min(100% - 40px, 760px); }
+  .topbar { padding: 0 24px; }
+  .template-grid { grid-template-columns: 1fr; }
+  .form-grid, .guarantor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calculator-main { width: min(100% - 40px, 760px); }
+  .tracker-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 66px;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .topbar-actions { order: 2; margin-left: auto; }
+  .screen-nav { width: 100%; justify-content: stretch; order: 3; }
+  .screen-tab { flex: 1; padding: 0 5px; font-size: 10px; }
+  .brand { gap: 9px; }
+  .brand-logo { width: 86px; }
+  .brand-name { font-size: 10px; }
+  .brand-subtitle { font-size: 8px; }
+  .topbar-note { justify-content: flex-end; font-size: 10px; text-align: right; }
+  .topbar-actions { gap: 12px; }
+  .topbar-link { font-size: 10px; white-space: nowrap; }
+
+  main { width: calc(100% - 28px); padding: 28px 0 36px; }
+  .intro { margin: 0 0 20px; }
+  .intro h1 { font-size: clamp(24px, 7vw, 30px); }
+  .intro p { font-size: 12px; line-height: 1.5; }
+  .panel { margin-bottom: 13px; padding: 19px 16px 20px; border-radius: 10px; }
+  .section-heading { align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .section-heading h2 { font-size: 16px; }
+  .required-note { padding-top: 13px; text-align: right; }
+
+  .template-grid,
+  .form-grid,
+  .guarantor-grid { grid-template-columns: minmax(0, 1fr); }
+  .template-option { min-height: 62px; padding: 13px 12px; }
+  .span-2 { grid-column: auto; }
+  .field { font-size: 12px; }
+  .field input, .field select { height: 44px; font-size: 16px; }
+  .field textarea { font-size: 16px; }
+  .guarantor-card { padding: 14px; }
+  .section-description { line-height: 1.5; }
+
+  .form-footer { align-items: stretch; flex-direction: column; gap: 12px; }
+  .form-message { line-height: 1.5; overflow-wrap: anywhere; }
+  .primary-button { width: 100%; min-width: 0; height: 48px; }
+  .calculator-main { width: calc(100% - 28px); padding: 28px 0 36px; }
+  .tracker-form, .staff-settings { grid-template-columns: minmax(0, 1fr); }
+  .tracker-form .span-all, .tracker-submit { grid-column: auto; }
+  .tracker-submit { width: 100%; }
+  .loan-meta { grid-template-columns: 1fr; }
+  .loan-alert { align-items: flex-start; flex-direction: column; }
+  .calculator-form, .calculator-summary { grid-template-columns: minmax(0, 1fr); }
+  .calculator-submit { width: 100%; }
+  .summary-item strong { font-size: 16px; }
+  .calculator-print-actions { align-items: stretch; flex-direction: column; }
+  .calculator-print-button { width: 100%; }
+  .key-facts-table { font-size: 12px; }
+  .key-facts-table th, .key-facts-table td { padding: 10px 8px; }
+  footer { line-height: 1.5; }
+}
+
+@media (max-width: 380px) {
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .topbar-actions { width: 100%; justify-content: space-between; }
+  .topbar-note { justify-content: flex-start; text-align: left; }
+  main { width: calc(100% - 20px); }
+  .panel { padding-right: 13px; padding-left: 13px; }
+  .section-heading { flex-wrap: wrap; }
+  .required-note { padding-top: 0; }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 11mm 10mm;
+}
+
+@media print {
+  html, body { width: 100%; min-width: 0; background: #fff !important; color: #111; }
+  .app-shell { min-height: 0; }
+  .topbar, .intro, footer { display: none !important; }
+  body.key-facts-only #key-facts-form,
+  body.key-facts-only #key-facts-results > .calculator-print-actions,
+  body.key-facts-only #key-facts-results > #key-facts-message { display: none !important; }
+  .calculator-main { width: 100%; margin: 0; padding: 0; }
+  #calculator-save-message,
+  body.print-repayment #calculator-results > :not(#repayment-document),
+  body.print-key-facts #calculator-results > :not(#key-facts-document) { display: none !important; }
+  body.print-repayment #calculator-results,
+  body.print-key-facts #calculator-results { display: block !important; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+  body.print-repayment #repayment-document,
+  body.print-key-facts #key-facts-document { display: block !important; margin: 0; padding: 0; border: 0; }
+  .section-heading { margin-bottom: 12px; }
+  .section-heading h2 { color: #111; font-size: 18pt; }
+  .step-label { font-size: 9pt; }
+  .calculator-summary { gap: 8px; margin-bottom: 14px; }
+  .summary-item { padding: 9px; border-color: #bfc7c4; border-radius: 0; background: #fff; }
+  .summary-item span { color: #333; font-size: 9pt; }
+  .summary-item strong { margin-top: 4px; color: #111; font-size: 12pt; }
+  .schedule-heading { margin-bottom: 7px; color: #111; font-size: 11pt; }
+  .schedule-scroll { overflow: visible; }
+  .schedule-table { width: 100%; min-width: 0; table-layout: fixed; font-size: 9.5pt; }
+  .schedule-table th, .schedule-table td { padding: 6px 4px; border-color: #cbd1ce; }
+  .schedule-table th { color: #111; white-space: normal; }
+  .schedule-table th:first-child, .schedule-table td:first-child { width: 6%; }
+  .schedule-table th:nth-child(2), .schedule-table td:nth-child(2) { width: 15%; }
+  .schedule-table th:nth-child(3), .schedule-table td:nth-child(3) { width: 16%; text-align: right; }
+  .schedule-table th:nth-child(n + 4), .schedule-table td:nth-child(n + 4) { width: 15.75%; }
+  .schedule-table td { color: #111; }
+  .schedule-table thead { display: table-header-group; }
+  .schedule-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .calculator-disclaimer { margin-top: 10px; color: #333; font-size: 8.5pt; }
+  .key-facts-table { font-size: 10pt; line-height: 1.35; }
+  .key-facts-table th, .key-facts-table td { padding: 6px 8px; border-color: #cbd1ce; }
+  .key-facts-table th { width: 62%; color: #111; }
+  .key-facts-table td { color: #111; }
+  .key-facts-section-row th { padding-top: 9px; background: #e8f0ec !important; color: #111; }
+  .key-facts-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .print-document { break-inside: auto; page-break-inside: auto; }
+}
+
+</style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-logo" src="./icon.png" alt="NPF Microfinance Bank" />
+          <div>
+            <div class="brand-name">NPF MANAGEMENT SYSTEM</div>
+            <div class="brand-subtitle">LOAN DOCUMENT STUDIO</div>
+          </div>
+        </div>
+        <nav class="screen-nav" aria-label="Main navigation">
+          <button class="screen-tab" type="button" data-screen-target="tracker-screen" aria-current="page">Tracker</button>
+          <button class="screen-tab" type="button" data-screen-target="add-loan-screen">Add loan</button>
+          <button class="screen-tab" type="button" data-screen-target="calculator-screen">Calculator</button>
+        </nav>
+        <div class="topbar-actions">
+          <div class="topbar-note"><span class="status-dot"></span>Offline-ready after first visit</div>
+          <button class="install-button" id="install-app" type="button">Install / save app</button>
+        </div>
+      </header>
+
+      <dialog class="profile-dialog" id="staff-profile-dialog" aria-labelledby="profile-title">
+        <form id="staff-profile-form">
+          <div class="step-label">STAFF PROFILE</div>
+          <h2 id="profile-title">Who's opening the app?</h2>
+          <p>Enter the staff member's details for the welcome greeting. This is not a login.</p>
+          <div class="profile-photo-picker">
+            <img class="profile-photo-preview" id="profile-picture-preview" alt="Selected staff profile photo" hidden />
+            <label class="field">
+              <span>Profile picture</span>
+              <input id="profile-picture-file" type="file" accept="image/*" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Staff full name</span>
+            <input id="staff-name" type="text" autocomplete="name" placeholder="e.g. Elizabeth Okafor" required />
+          </label>
+          <label class="field" style="margin-top: 13px">
+            <span>Birthday</span>
+            <input id="staff-birthday" type="date" />
+          </label>
+          <p class="profile-error" id="profile-error" role="alert" aria-live="polite"></p>
+          <button class="primary-button profile-submit" type="submit"><span>Continue to tracker</span><span aria-hidden="true">→</span></button>
+        </form>
+      </dialog>
+
+      <main class="calculator-main">
+        <p class="install-message" id="install-message" role="status" aria-live="polite" hidden></p>
+        <section class="app-screen" id="tracker-screen">
+        <section class="intro">
+          <div class="eyebrow">CREDIT OPERATIONS</div>
+          <h1>Repayment tracker</h1>
+          <p>Review upcoming repayments and manage reminders for every loan.</p>
+        </section>
+
+        <section class="panel tracker-panel" aria-labelledby="staff-title">
+          <div class="section-heading">
+            <div class="staff-welcome">
+              <img class="staff-avatar" id="staff-avatar" alt="Staff profile photo" />
+              <div class="staff-welcome-copy">
+              <div class="step-label">STAFF GREETING</div>
+              <h2 id="staff-title">Welcome, <span id="staff-display-name">Staff member</span></h2>
+              </div>
+              <button class="text-button" id="edit-staff-profile" type="button">Edit profile</button>
+            </div>
+          </div>
+          <p class="greeting-line" id="staff-greeting" aria-live="polite"></p>
+        </section>
+
+        <section class="panel tracker-panel" aria-labelledby="loans-title">
+            <div class="section-heading">
+              <div>
+                <div class="step-label">SAVED ON THIS DEVICE</div>
+                <h2 id="loans-title">Tracked loans <span class="tracker-heading-count" id="loan-count"></span></h2>
+              </div>
+              <div class="topbar-actions">
+                <button class="text-button" id="sync-reminders" type="button" hidden>Sync reminder dates</button>
+                <button class="text-button" id="enable-notifications" type="button">Enable closed-app alerts</button>
+                <button class="install-button" type="button" data-screen-target="add-loan-screen">Add loan</button>
+              </div>
+            </div>
+            <p class="tracker-notice">Customer details and amounts stay on this device. When closed-app alerts are enabled, only reminder schedule metadata and the browser push subscription are synced to Cloudflare. Notification sound follows your phone settings; vibration depends on device support.</p>
+            <div id="loan-list" class="tracker-list" aria-live="polite"></div>
+        </section>
+        </section>
+
+        <section class="app-screen" id="add-loan-screen" hidden>
+          <section class="intro">
+            <div class="eyebrow">CREDIT OPERATIONS</div>
+            <h1>Add a repayment reminder</h1>
+            <p>Enter a customer's loan and choose how repayments repeat.</p>
+          </section>
+          <form id="tracker-form" class="panel tracker-panel">
+            <div class="section-heading">
+              <div>
+                <div class="step-label">NEW REPAYMENT REMINDER</div>
+                <h2>Customer and schedule</h2>
+              </div>
+            </div>
+            <div class="tracker-form">
+              <label class="field"><span>Customer full name</span><input id="customer-name" name="customerName" type="text" autocomplete="name" required /></label>
+              <label class="field"><span>Phone number</span><input id="customer-phone" name="phone" type="tel" autocomplete="tel" required /></label>
+              <label class="field span-all"><span>Customer address</span><input id="customer-address" name="address" type="text" autocomplete="street-address" required /></label>
+              <label class="field"><span>Amount applied (₦)</span><input id="customer-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="1,000,000" required /></label>
+              <label class="field"><span>Loan product applied for</span><select id="customer-product" name="product" required><option value="">Select a product</option><option value="Term Loan">Term Loan</option><option value="Other Micro Loan">Other Micro Loan</option><option value="Sharp Sharp">Sharp Sharp</option><option value="BetaWoman">BetaWoman</option><option value="SME">SME</option><option value="Micro Loan">Micro Loan</option></select></label>
+              <label class="field"><span>Repayment frequency</span><select id="repayment-frequency" name="frequency" required><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="staggered">Staggered dates</option></select></label>
+              <label class="field"><span>First repayment date</span><input id="first-repayment-date" name="firstDueDate" type="date" required /></label>
+              <label class="field"><span>Advance reminder</span><select id="reminder-lead" name="leadDays" required><option value="1">1 day before, and on due date</option><option value="3">3 days before, and on due date</option></select></label>
+              <label class="field span-all" id="staggered-dates-field" hidden><span>Staggered repayment dates</span><textarea id="staggered-dates" name="staggeredDates" rows="4" placeholder="One date per line, YYYY-MM-DD"></textarea></label>
+              <p class="tracker-status span-all" id="tracker-status" role="status" aria-live="polite"></p>
+              <button class="primary-button tracker-submit" type="submit"><span>Save repayment reminder</span><span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="app-screen" id="calculator-screen" hidden>
+        <section class="intro">
+          <div class="eyebrow">CREDIT OPERATIONS</div>
+          <h1>Loan repayment calculator</h1>
+          <p>Simulate repayments independently, without entering customer details.</p>
+        </section>
+        <form id="calculator-form" class="panel calculator-panel">
+          <div class="section-heading">
+            <div>
+              <div class="step-label">REPAYMENT SIMULATION</div>
+              <h2>Enter loan details</h2>
+            </div>
+          </div>
+          <div class="calculator-form">
+            <label class="field">
+              <span>Loan amount (₦)</span>
+              <input id="loan-amount" name="amount" type="text" inputmode="decimal" data-currency required placeholder="e.g. 1,000,000.00" />
+            </label>
+            <label class="field">
+              <span>Loan product</span>
+              <select id="loan-product" name="product" required>
+                <option value="Term Loan">Term Loan</option>
+                <option value="Other Micro Loan">Other Micro Loan</option>
+                <option value="Sharp Sharp">Sharp Sharp</option>
+                <option value="BetaWoman">BetaWoman</option>
+                <option value="SME">SME</option>
+                <option value="Micro Loan">Micro Loan</option>
+              </select>
+            </label>
+            <label class="field conditional-field" id="sme-savings-field" hidden>
+              <span>SME mandatory savings (%)</span>
+              <input id="sme-savings-percent" name="mandatorySavingsPercent" type="number" min="20" max="30" step="1" value="30" />
+            </label>
+            <label class="field">
+              <span>Duration (months)</span>
+              <input id="loan-duration" name="duration" type="number" min="1" max="24" value="12" required />
+            </label>
+            <label class="field">
+              <span>Loan start date</span>
+              <input id="loan-start-date" name="startDate" type="date" required />
+            </label>
+            <p class="calculator-hint" id="product-hint">Term Loan: 26% per annum on the original principal; interest varies by days in each period. Maximum 24 months.</p>
+            <p class="calculator-error" id="calculator-error" role="alert" hidden></p>
+            <button class="primary-button calculator-submit" type="submit">
+              <span>Simulate repayment</span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <section id="calculator-results" class="panel calculator-results" aria-live="polite" hidden>
+          <div class="calculator-print-actions" aria-label="Print or save as PDF">
+            <button class="calculator-print-button" type="button" data-print-target="repayment">Print loan repayment</button>
+            <button class="calculator-print-button" type="button" data-print-target="key-facts">Print Key Facts</button>
+          </div>
+          <section id="repayment-document" class="print-document" aria-labelledby="result-title">
+            <div class="section-heading">
+              <div>
+                <div class="step-label">SIMULATION RESULTS</div>
+                <h2 id="result-title">Repayment summary</h2>
+              </div>
+            </div>
+            <div class="calculator-summary">
+              <div class="summary-item"><span>Average monthly repayment</span><strong id="average-repayment"></strong></div>
+              <div class="summary-item"><span>Total interest</span><strong id="total-interest"></strong></div>
+              <div class="summary-item"><span>Total repayment</span><strong id="total-repayment"></strong></div>
+            </div>
+            <h3 class="schedule-heading">Estimated repayment schedule</h3>
+            <div class="schedule-scroll">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Due date</th>
+                    <th scope="col">Days</th>
+                    <th scope="col">Principal</th>
+                    <th scope="col">Interest</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+              </table>
+            </div>
+            <p class="calculator-disclaimer">The repayment schedule is calculated from the selected loan start date. Estimates exclude fees and charges shown in a Key Facts Statement. Actual terms and repayments may differ.</p>
+          </section>
+
+          <section id="key-facts-document" class="print-document key-facts-document" aria-labelledby="key-facts-title">
+            <div class="section-heading">
+              <div>
+                <div class="step-label">LOAN DISCLOSURE</div>
+                <h2 id="key-facts-title">Key Facts Statement</h2>
+              </div>
+            </div>
+            <table class="key-facts-table">
+              <tbody id="key-facts-body"></tbody>
+            </table>
+            <p class="calculator-disclaimer">Repayment figures are estimates based on the selected loan details and actual repayment dates. Fees and charges are disclosed separately from principal and interest repayments. Confirm all terms and charges before issuing a loan offer.</p>
+          </section>
+        </section>
+        </section>
+
+        <footer>NPF Management System <span>•</span> Independent repayment estimate</footer>
+      </main>
+    </div>
+    <script>
+(function initializeDateUtils(root) {
+  function isValidISODate(value) {
+    if (typeof value !== "string" || !/^(\d{4})-(\d{2})-(\d{2})$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year
+      && date.getUTCMonth() === month - 1
+      && date.getUTCDate() === day;
+  }
+
+  function parseDateInput(value) {
+    if (typeof value !== "string") return null;
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
+    if (!match) return null;
+
+    const [, dayText, monthText, yearText] = match;
+    const day = Number(dayText);
+    const month = Number(monthText);
+    const isoDate = `${yearText}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    return isValidISODate(isoDate) ? isoDate : null;
+  }
+
+  function formatDateInput(isoDate) {
+    if (!isValidISODate(isoDate)) return "";
+    const [year, month, day] = isoDate.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  function calculateRetirementDate(enlistmentDate) {
+    if (!isValidISODate(enlistmentDate)) return null;
+    const [year, month, day] = enlistmentDate.split("-").map(Number);
+    const retirementYear = year + 35;
+    const lastDayOfMonth = new Date(Date.UTC(retirementYear, month, 0)).getUTCDate();
+    const retirementDay = Math.min(day, lastDayOfMonth);
+    return `${retirementYear}-${String(month).padStart(2, "0")}-${String(retirementDay).padStart(2, "0")}`;
+  }
+
+  function todayISODate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function validateDateInput(input) {
+    const value = input.value.trim();
+    input.setCustomValidity(
+      value && !parseDateInput(value)
+        ? "Enter a valid date in DD/MM/YYYY format."
+        : ""
+    );
+    return input.validity.valid;
+  }
+
+  function attachDateInputValidation(container) {
+    const updateValidity = (event) => {
+      if (event.target.matches?.("[data-date-input]")) validateDateInput(event.target);
+    };
+    container.addEventListener("input", updateValidity);
+    container.addEventListener("change", updateValidity);
+    container.querySelectorAll("[data-date-input]").forEach(validateDateInput);
+  }
+
+  const dateUtils = {
+    attachDateInputValidation,
+    calculateRetirementDate,
+    formatDateInput,
+    isValidISODate,
+    parseDateInput,
+    todayISODate,
+    validateDateInput
+  };
+  root.npfDateUtils = dateUtils;
+  if (typeof module !== "undefined" && module.exports) module.exports = dateUtils;
+})(globalThis);
+
+</script>
+    <script>
+function roundCurrency(amount) {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+function parseDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date;
+}
+
+function formatDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+const LOAN_PRODUCT_TERMS = {
+  "Term Loan": { annualRate: 0.26, mandatorySavingsPercent: 3, dailyRate: false, managementFee: true, maximumDuration: 24 },
+  "Other Micro Loan": { annualRate: 0.26, mandatorySavingsPercent: 3, dailyRate: false, managementFee: true, maximumDuration: 24 },
+  "Sharp Sharp": { annualRate: 0.48, mandatorySavingsPercent: 3, dailyRate: true, managementFee: false, maximumDuration: 12 },
+  BetaWoman: { annualRate: 0.22, mandatorySavingsPercent: 10, dailyRate: false, managementFee: true, maximumDuration: 12 },
+  SME: { annualRate: 0.28, mandatorySavingsPercent: 30, dailyRate: false, managementFee: true, maximumDuration: 12 },
+  "Micro Loan": { annualRate: 0.48, mandatorySavingsPercent: 30, dailyRate: true, managementFee: false, maximumDuration: 12 }
+};
+
+function getLoanProductTerms(product, mandatorySavingsPercent) {
+  const terms = LOAN_PRODUCT_TERMS[product];
+  if (!terms) throw new Error("Choose a valid loan product.");
+  const savingsPercent = product === "SME" && mandatorySavingsPercent !== undefined
+    ? Number(mandatorySavingsPercent)
+    : terms.mandatorySavingsPercent;
+  if (!Number.isFinite(savingsPercent)
+      || (product === "SME" && (!Number.isInteger(savingsPercent) || savingsPercent < 20 || savingsPercent > 30))
+      || (product !== "SME" && savingsPercent !== terms.mandatorySavingsPercent)) {
+    throw new Error(product === "SME"
+      ? "SME mandatory savings must be between 20% and 30%."
+      : `Mandatory savings for ${product} must be ${terms.mandatorySavingsPercent}%.`);
+  }
+  return { ...terms, mandatorySavingsPercent: savingsPercent };
+}
+
+function getMaximumLoanDuration(product) {
+  return getLoanProductTerms(product).maximumDuration;
+}
+
+function formatScheduleDate(value) {
+  let year;
+  let month;
+  let day;
+  if (Object.prototype.toString.call(value) === "[object Date]") {
+    if (Number.isNaN(Date.prototype.getTime.call(value))) return "";
+    year = value.getFullYear();
+    month = value.getMonth() + 1;
+    day = value.getDate();
+  } else {
+    const isoDate = typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (isoDate) {
+      year = Number(isoDate[1]);
+      month = Number(isoDate[2]);
+      day = Number(isoDate[3]);
+    } else {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      year = date.getFullYear();
+      month = date.getMonth() + 1;
+      day = date.getDate();
+    }
+  }
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "";
+  const monthName = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][month - 1];
+  return `${String(day).padStart(2, "0")}-${monthName}-${year}`;
+}
+
+function addDays(date, days) {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result;
+}
+
+function addMonths(date, months) {
+  const day = date.getUTCDate();
+  const result = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  result.setUTCDate(Math.min(day, lastDay));
+  return result;
+}
+
+function calculateInterest(principal, annualRate, startDate, endDate, useLeapYearDenominator) {
+  if (!useLeapYearDenominator) {
+    const days = Math.round((endDate - startDate) / 86400000);
+    return roundCurrency(principal * annualRate * days / 365);
+  }
+
+  let interest = 0;
+  let periodStart = new Date(startDate);
+  while (periodStart < endDate) {
+    const year = periodStart.getUTCFullYear();
+    const nextYear = new Date(Date.UTC(year + 1, 0, 1));
+    const periodEnd = endDate < nextYear ? endDate : nextYear;
+    const days = Math.round((periodEnd - periodStart) / 86400000);
+    const yearDays = new Date(Date.UTC(year + 1, 0, 1)) - new Date(Date.UTC(year, 0, 1)) === 366 * 86400000
+      ? 366
+      : 365;
+    interest += principal * annualRate * days / yearDays;
+    periodStart = periodEnd;
+  }
+  return roundCurrency(interest);
+}
+
+function calculateOfferLetterValues(customer) {
+  const principal = Number(customer.recommendedAmount);
+  const documentDate = parseDate(customer.documentDate);
+  const effectiveDate = documentDate ? addDays(documentDate, 30) : null;
+  const expiryDate = effectiveDate ? addMonths(effectiveDate, Number(customer.durationMonths)) : null;
+  const product = customer.loanProduct && customer.loanProduct !== "amount-based"
+    ? customer.loanProduct
+    : Number(customer.recommendedAmount) >= 1000001 ? "Term Loan" : "Other Micro Loan";
+  const terms = getLoanProductTerms(product, customer.mandatorySavingsPercent);
+  const managementFee = terms.managementFee ? roundCurrency(principal * 0.01) : 0;
+  return {
+    approvedAmount: principal,
+    effectiveDate: effectiveDate ? formatDate(effectiveDate) : null,
+    expiryDate: expiryDate ? formatDate(expiryDate) : null,
+    managementFee,
+    managementFeeVat: roundCurrency(managementFee * 0.075),
+    mandatorySavings: roundCurrency(principal * terms.mandatorySavingsPercent / 100),
+    mandatorySavingsPercent: terms.mandatorySavingsPercent,
+    insurance: roundCurrency(principal * 0.015)
+  };
+}
+
+function calculateLoanSchedule(principalValue, durationMonthsValue, product, drawdownDate) {
+  const principal = roundCurrency(Number(principalValue));
+  const durationMonths = Number(durationMonthsValue);
+  const drawdown = parseDate(drawdownDate);
+  if (!Number.isFinite(principal) || principal <= 0) {
+    throw new Error("Loan principal must be greater than zero.");
+  }
+  if (!Number.isInteger(durationMonths) || durationMonths < 1) {
+    throw new Error("Loan duration must be at least one month.");
+  }
+  if (!drawdown) {
+    throw new Error("Enter a valid drawdown date to calculate the repayment schedule.");
+  }
+
+  const terms = getLoanProductTerms(product);
+  if (durationMonths > terms.maximumDuration) {
+    throw new Error(`${product} duration must not exceed ${terms.maximumDuration} months.`);
+  }
+  const annualRate = terms.annualRate;
+  const fixedPrincipal = roundCurrency(principal / durationMonths);
+  let outstandingPrincipal = principal;
+  let previousDate = drawdown;
+  const installments = [];
+
+  for (let index = 0; index < durationMonths; index += 1) {
+    const dueDate = addMonths(drawdown, index + 1);
+    const daysInPeriod = Math.round((dueDate - previousDate) / 86400000);
+    const principalPayment = index === durationMonths - 1
+      ? outstandingPrincipal
+      : Math.min(fixedPrincipal, outstandingPrincipal);
+    const openingPrincipal = outstandingPrincipal;
+    const interestPayment = calculateInterest(principal, annualRate, previousDate, dueDate, !terms.dailyRate);
+    const totalPayment = roundCurrency(principalPayment + interestPayment);
+    outstandingPrincipal = roundCurrency(outstandingPrincipal - principalPayment);
+    installments.push({
+      installment: index + 1,
+      dueDate: formatDate(dueDate),
+      daysInPeriod,
+      openingPrincipal,
+      principal: principalPayment,
+      interest: interestPayment,
+      total: totalPayment,
+      outstandingPrincipal
+    });
+    previousDate = dueDate;
+  }
+
+  const totalInterest = roundCurrency(installments.reduce((total, item) => total + item.interest, 0));
+  const totalRepayment = roundCurrency(installments.reduce((total, item) => total + item.total, 0));
+  return {
+    principal,
+    durationMonths,
+    annualRate,
+    rateDescription: terms.dailyRate
+      ? "48% per annum (4% monthly equivalent), calculated daily on the original principal"
+      : `${annualRate * 100}% per annum on the original principal (principal × annual rate × actual days ÷ 365, or ÷ 366 in a leap year)`,
+    firstPaymentDate: installments[0].dueDate,
+    installments,
+    totalInterest,
+    totalRepayment,
+    averageRepayment: roundCurrency(totalRepayment / durationMonths)
+  };
+}
+
+function calculateMonthlyRepayment(amount, durationMonths, product, drawdownDate) {
+  return calculateLoanSchedule(amount, durationMonths, product, drawdownDate).averageRepayment;
+}
+
+function calculateKeyFacts(customer) {
+  const principal = Number(customer.recommendedAmount);
+  const durationMonths = Number(customer.durationMonths);
+  const schedule = calculateLoanSchedule(
+    principal,
+    durationMonths,
+    customer.loanProduct,
+    customer.drawdownDate
+  );
+  const terms = getLoanProductTerms(customer.loanProduct, customer.mandatorySavingsPercent);
+  const interest = schedule.totalInterest;
+  const totalRepayment = schedule.totalRepayment;
+  const insurance = roundCurrency(principal * 0.015);
+  const mandatorySavings = roundCurrency(principal * terms.mandatorySavingsPercent / 100);
+  const managementFee = terms.managementFee ? roundCurrency(principal * 0.01) : 0;
+  const managementFeeVat = roundCurrency(managementFee * 0.075);
+  const adhesiveStamp = 1000;
+  const creditBureau = 1000;
+  const stampDuty = 50;
+  const seal = 0;
+  const vatOnCrc = 0;
+  const lenderCharges = managementFee;
+  const thirdPartyCharges = roundCurrency(adhesiveStamp + stampDuty + insurance + creditBureau + managementFeeVat);
+  const totalCharges = roundCurrency(lenderCharges + thirdPartyCharges);
+
+  return {
+    principal,
+    durationMonths,
+    interestRate: schedule.annualRate,
+    rateDescription: schedule.rateDescription,
+    mandatorySavingsPercent: terms.mandatorySavingsPercent,
+    interest,
+    totalRepayment,
+    repaymentAmount: schedule.averageRepayment,
+    schedule,
+    insurance,
+    mandatorySavings,
+    managementFee,
+    managementFeeVat,
+    adhesiveStamp,
+    creditBureau,
+    stampDuty,
+    seal,
+    vatOnCrc,
+    lenderCharges,
+    thirdPartyCharges,
+    totalCharges,
+    totalCostOfCredit: roundCurrency(interest + totalCharges)
+  };
+}
+
+const loanCalculations = {
+  calculateKeyFacts,
+  calculateLoanSchedule,
+  calculateMonthlyRepayment,
+  calculateOfferLetterValues,
+  getLoanProductTerms,
+  getMaximumLoanDuration,
+  addMonths,
+  formatScheduleDate,
+  roundCurrency
+};
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = loanCalculations;
+} else {
+  globalThis.loanCalculations = loanCalculations;
+}
+
+</script>
+    <script>
+const calculatorForm = document.querySelector("#calculator-form");
+const amountInput = document.querySelector("#loan-amount");
+const productInput = document.querySelector("#loan-product");
+const durationInput = document.querySelector("#loan-duration");
+const smeSavingsField = document.querySelector("#sme-savings-field");
+const smeSavingsInput = document.querySelector("#sme-savings-percent");
+const startDateInput = document.querySelector("#loan-start-date");
+const productHint = document.querySelector("#product-hint");
+const errorMessage = document.querySelector("#calculator-error");
+const results = document.querySelector("#calculator-results");
+const scheduleBody = document.querySelector("#schedule-body");
+const keyFactsBody = document.querySelector("#key-facts-body");
+const { todayISODate } = globalThis.npfDateUtils;
+let currentCalculation = null;
+
+function formatCurrency(amount) {
+  return `₦${amount.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatDate(value) {
+  return globalThis.loanCalculations.formatScheduleDate(value);
+}
+
+function updateProductRules() {
+  const terms = globalThis.loanCalculations.getLoanProductTerms(productInput.value);
+  durationInput.max = String(terms.maximumDuration);
+  smeSavingsField.hidden = productInput.value !== "SME";
+  const savingsPercent = productInput.value === "SME" ? smeSavingsInput.value || "30" : terms.mandatorySavingsPercent;
+  const calculation = terms.dailyRate
+    ? "4% monthly equivalent, calculated daily on the original principal"
+    : "calculated using actual days ÷ 365 or 366 on the original principal";
+  productHint.textContent = `${productInput.value}: ${terms.annualRate * 100}% per annum, ${calculation}; mandatory savings ${savingsPercent}%${productInput.value === "SME" ? " (negotiable from 20% to 30%)" : ""}; maximum ${terms.maximumDuration} months.`;
+}
+
+
+function clearSchedule() {
+  scheduleBody.replaceChildren();
+}
+
+function showSchedule(schedule) {
+  clearSchedule();
+  for (const payment of schedule.installments) {
+    const row = document.createElement("tr");
+    const values = [
+      payment.installment,
+      formatDate(payment.dueDate),
+      `${payment.daysInPeriod} days`,
+      formatCurrency(payment.principal),
+      formatCurrency(payment.interest),
+      formatCurrency(payment.total),
+      formatCurrency(payment.outstandingPrincipal)
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    scheduleBody.append(row);
+  }
+}
+
+function showKeyFacts(facts, product, drawdownDate) {
+  const groups = [
+    {
+      title: "THE LOAN",
+      rows: [
+        ["Loan product", product],
+        ["Loan amount", formatCurrency(facts.principal)],
+        ["Tenor", `${facts.durationMonths} months`],
+        ["Loan start date", formatDate(drawdownDate)],
+        ["First repayment date", formatDate(facts.schedule.firstPaymentDate)],
+        ["Interest rate", `${facts.interestRate * 100}% per annum`],
+        ["Interest calculation", facts.rateDescription],
+        ["Security", `${facts.mandatorySavingsPercent}% mandatory savings (${formatCurrency(facts.mandatorySavings)}), salary account / guarantor`]
+      ]
+    },
+    {
+      title: "TOTAL COST TO CONSUMER",
+      rows: [
+        ["Total amount to repay", formatCurrency(facts.totalRepayment)],
+        ["Total interest", formatCurrency(facts.interest)],
+        ["Average monthly repayment", formatCurrency(facts.repaymentAmount)],
+        ["Annual percentage rate (APR)", `${facts.interestRate * 100}%`],
+        ["Total cost of credit", formatCurrency(facts.totalCostOfCredit)]
+      ]
+    },
+    {
+      title: "FEES AND CHARGES",
+      rows: [
+        ["Management fee", formatCurrency(facts.managementFee)],
+        ["VAT on management fee", formatCurrency(facts.managementFeeVat)],
+        ["Adhesive stamp", formatCurrency(facts.adhesiveStamp)],
+        ["Stamp duty", formatCurrency(facts.stampDuty)],
+        ["Insurance", formatCurrency(facts.insurance)],
+        ["Credit Bureau Search", formatCurrency(facts.creditBureau)],
+        ["Total credit-provider fees (A)", formatCurrency(facts.lenderCharges)],
+        ["Total third-party fees (B)", formatCurrency(facts.thirdPartyCharges)],
+        ["Total fees and charges (A+B)", formatCurrency(facts.totalCharges)]
+      ]
+    }
+  ];
+
+  keyFactsBody.replaceChildren();
+  for (const group of groups) {
+    const headingRow = document.createElement("tr");
+    headingRow.className = "key-facts-section-row";
+    const headingCell = document.createElement("th");
+    headingCell.colSpan = 2;
+    headingCell.scope = "colgroup";
+    headingCell.textContent = group.title;
+    headingRow.append(headingCell);
+    keyFactsBody.append(headingRow);
+
+    for (const [label, value] of group.rows) {
+      const row = document.createElement("tr");
+      if (label.startsWith("Total")) row.className = "key-facts-total-row";
+      const labelCell = document.createElement("th");
+      labelCell.scope = "row";
+      labelCell.textContent = label;
+      const valueCell = document.createElement("td");
+      valueCell.textContent = value;
+      row.append(labelCell, valueCell);
+      keyFactsBody.append(row);
+    }
+  }
+}
+
+amountInput.addEventListener("focus", () => {
+  amountInput.value = amountInput.value.replace(/,/g, "");
+});
+amountInput.addEventListener("blur", () => {
+  const amount = Number(amountInput.value.replace(/,/g, "").trim());
+  if (amountInput.value.trim() && Number.isFinite(amount)) {
+    amountInput.value = amount.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+});
+productInput.addEventListener("change", updateProductRules);
+smeSavingsInput.addEventListener("input", updateProductRules);
+startDateInput.value = todayISODate();
+updateProductRules();
+
+document.querySelectorAll("[data-print-target]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.body.classList.remove("print-repayment", "print-key-facts");
+    document.body.classList.add(`print-${button.dataset.printTarget}`);
+    window.print();
+  });
+});
+
+
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("print-repayment", "print-key-facts");
+});
+
+calculatorForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  errorMessage.hidden = true;
+  results.hidden = true;
+  currentCalculation = null;
+  const drawdownDate = startDateInput.value;
+  if (!startDateInput.validity.valid || !drawdownDate) {
+    startDateInput.reportValidity();
+    return;
+  }
+
+  const amount = Number(amountInput.value.replace(/,/g, "").trim());
+  const duration = Number(durationInput.value);
+  const product = productInput.value;
+  const isSharpSharp = product === "Sharp Sharp";
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    errorMessage.textContent = "Enter a valid loan amount greater than zero.";
+    errorMessage.hidden = false;
+    return;
+  }
+  if (isSharpSharp && (amount < 100000 || amount > 1000000)) {
+    errorMessage.textContent = "Sharp Sharp amounts must be between ₦100,000.00 and ₦1,000,000.00.";
+    errorMessage.hidden = false;
+    return;
+  }
+  const maximumDuration = globalThis.loanCalculations.getMaximumLoanDuration(product);
+  if (!Number.isInteger(duration) || duration < 1 || duration > maximumDuration) {
+    errorMessage.textContent = `${product} duration must be between 1 and ${maximumDuration} months.`;
+    errorMessage.hidden = false;
+    return;
+  }
+
+  try {
+    const schedule = globalThis.loanCalculations.calculateLoanSchedule(
+      amount,
+      duration,
+      product,
+      drawdownDate
+    );
+    const keyFacts = globalThis.loanCalculations.calculateKeyFacts({
+      recommendedAmount: amount,
+      durationMonths: duration,
+      loanProduct: product,
+      mandatorySavingsPercent: product === "SME" ? Number(smeSavingsInput.value) : undefined,
+      drawdownDate
+    });
+    currentCalculation = {
+      amount,
+      product,
+      durationMonths: duration,
+      drawdownDate,
+      mandatorySavingsPercent: product === "SME" ? Number(smeSavingsInput.value) : undefined
+    };
+    document.querySelector("#result-title").textContent = `${product} repayment summary`;
+    document.querySelector("#average-repayment").textContent = formatCurrency(schedule.averageRepayment);
+    document.querySelector("#total-interest").textContent = formatCurrency(schedule.totalInterest);
+    document.querySelector("#total-repayment").textContent = formatCurrency(schedule.totalRepayment);
+    showSchedule(schedule);
+    showKeyFacts(keyFacts, product, drawdownDate);
+    results.hidden = false;
+  } catch (error) {
+    errorMessage.textContent = error.message || "Could not calculate the repayment schedule.";
+    errorMessage.hidden = false;
+  }
+});
+
+</script>
+    <script>
+const TRACKER_STORAGE_KEY = "npf-mobile-loan-tracker-v1";
+const PUSH_DEVICE_TOKEN_KEY = "npf-mobile-push-device-token-v1";
+const PUSH_DEVICE_REGISTERED_KEY = "npf-mobile-push-device-registered-v1";
+const trackerForm = document.querySelector("#tracker-form");
+const loanList = document.querySelector("#loan-list");
+const trackerStatus = document.querySelector("#tracker-status");
+const notificationButton = document.querySelector("#enable-notifications");
+const reminderSyncButton = document.querySelector("#sync-reminders");
+const frequencyInput = document.querySelector("#repayment-frequency");
+const staggeredDatesField = document.querySelector("#staggered-dates-field");
+const staggeredDatesInput = document.querySelector("#staggered-dates");
+const staffNameInput = document.querySelector("#staff-name");
+const staffBirthdayInput = document.querySelector("#staff-birthday");
+const staffGreeting = document.querySelector("#staff-greeting");
+const staffProfileDialog = document.querySelector("#staff-profile-dialog");
+const staffProfileForm = document.querySelector("#staff-profile-form");
+const profilePictureFile = document.querySelector("#profile-picture-file");
+const profilePicturePreview = document.querySelector("#profile-picture-preview");
+const profileError = document.querySelector("#profile-error");
+const staffAvatar = document.querySelector("#staff-avatar");
+const staffDisplayName = document.querySelector("#staff-display-name");
+let trackerData = loadTrackerData();
+let alarmAudio = null;
+let selectedProfilePicture = "";
+let reminderSyncTimer = null;
+
+function showScreen(screenId) {
+  document.querySelectorAll(".app-screen").forEach((screen) => {
+    screen.hidden = screen.id !== screenId;
+  });
+  document.querySelectorAll("[data-screen-target]").forEach((button) => {
+    if (button.matches(".screen-tab")) {
+      if (button.dataset.screenTarget === screenId) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+  });
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("[data-screen-target]").forEach((button) => {
+  button.addEventListener("click", () => showScreen(button.dataset.screenTarget));
+});
+
+function loadTrackerData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || "{}");
+    return {
+      loans: Array.isArray(saved.loans) ? saved.loans : [],
+      staff: saved.staff && typeof saved.staff === "object" ? saved.staff : {}
+    };
+  } catch (error) {
+    return { loans: [], staff: {} };
+  }
+}
+
+function saveTrackerData() {
+  try {
+    localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(trackerData));
+    return true;
+  } catch (error) {
+    showTrackerStatus("Could not save. Check available browser storage and try again.", "error");
+    return false;
+  }
+}
+
+function getPushDeviceToken() {
+  let token = localStorage.getItem(PUSH_DEVICE_TOKEN_KEY);
+  if (!/^[a-f0-9]{64}$/.test(token || "")) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    token = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(PUSH_DEVICE_TOKEN_KEY, token);
+  }
+  return token;
+}
+
+async function pushApiRequest(path, method, body) {
+  const token = getPushDeviceToken();
+  const options = {
+    method,
+    headers: { Authorization: `Bearer ${token}` }
+  };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, options);
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The notification service returned an unreadable response.");
+  }
+  if (!response.ok) {
+    throw new Error(result.error || `The notification service returned HTTP ${response.status}.`);
+  }
+  return result;
+}
+
+function localReminderSchedule() {
+  return {
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    reminders: trackerData.loans
+      .filter((loan) => !loan.complete)
+      .map((loan) => ({
+        id: loan.id,
+        frequency: loan.frequency,
+        firstDueDate: loan.firstDueDate,
+        nextDueDate: loan.nextDueDate,
+        paymentIndex: Number(loan.paymentIndex || 0),
+        leadDays: Number(loan.leadDays),
+        staggeredDates: loan.frequency === "staggered" ? loan.staggeredDates || [] : [],
+        complete: loan.complete === true
+      }))
+  };
+}
+
+async function syncReminderSchedule() {
+  if (!localStorage.getItem(PUSH_DEVICE_TOKEN_KEY)) return;
+  await pushApiRequest("./api/reminders", "PUT", localReminderSchedule());
+}
+
+function scheduleReminderSync() {
+  if (!localStorage.getItem(PUSH_DEVICE_TOKEN_KEY)) return;
+  window.clearTimeout(reminderSyncTimer);
+  reminderSyncTimer = window.setTimeout(() => {
+    syncReminderSchedule().catch((error) => {
+      showTrackerStatus(`Saved on this device, but closed-app alerts could not sync: ${error.message}`, "error");
+    });
+  }, 400);
+}
+
+function clearAppBadge() {
+  if (typeof navigator.clearAppBadge === "function") {
+    navigator.clearAppBadge().catch((error) => console.error("Could not clear the app badge.", error));
+  }
+}
+
+function showTrackerStatus(message, kind = "") {
+  trackerStatus.textContent = message;
+  trackerStatus.className = `tracker-status span-all${kind ? ` ${kind}` : ""}`;
+}
+
+function trackerToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function shiftTrackerDate(value, days) {
+  const date = parseDate(value);
+  if (!date) return "";
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function nextLoanDueDate(loan) {
+  if (loan.frequency === "staggered") {
+    const nextDate = (loan.staggeredDates || []).find((date) => date > loan.nextDueDate);
+    if (!nextDate) loan.complete = true;
+    return nextDate || "";
+  }
+  if (loan.frequency === "daily") return shiftTrackerDate(loan.nextDueDate, 1);
+  if (loan.frequency === "weekly") return shiftTrackerDate(loan.nextDueDate, 7);
+  const anchorDate = parseDate(loan.firstDueDate);
+  if (!anchorDate) return "";
+  loan.paymentIndex = Number(loan.paymentIndex || 0) + 1;
+  const nextMonth = new Date(Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth() + loan.paymentIndex, 1));
+  const lastDay = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0)).getUTCDate();
+  nextMonth.setUTCDate(Math.min(anchorDate.getUTCDate(), lastDay));
+  return nextMonth.toISOString().slice(0, 10);
+}
+
+function getNextDueDate(loan) {
+  const today = trackerToday();
+  while (!loan.complete && loan.nextDueDate && loan.nextDueDate < today) {
+    const nextDate = nextLoanDueDate(loan);
+    if (!nextDate) break;
+    loan.nextDueDate = nextDate;
+  }
+  return loan.complete ? "" : loan.nextDueDate;
+}
+
+const holidayNames = {
+  "01-01": "New Year's Day",
+  "02-14": "Valentine's Day",
+  "03-08": "International Women's Day",
+  "05-01": "Workers' Day",
+  "05-27": "Children's Day in Nigeria",
+  "06-05": "World Environment Day",
+  "06-12": "Nigeria's Democracy Day",
+  "10-01": "Nigeria's Independence Day",
+  "12-25": "Christmas Day",
+  "12-26": "Boxing Day"
+};
+
+function updateStaffGreeting() {
+  const name = trackerData.staff.name || "";
+  const now = new Date();
+  const birthday = trackerData.staff.birthday || "";
+  const monthDay = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const dayName = new Intl.DateTimeFormat("en-NG", { weekday: "long" }).format(now);
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const closings = [
+    `Have a lovely ${dayName} ahead.`,
+    `Wishing you a smooth ${dayName}.`,
+    `Hope your ${dayName} is off to a good start.`,
+    `Make it a productive ${dayName}.`,
+    `Hope the rest of your ${dayName} goes well.`
+  ];
+  const dateSeed = now.getFullYear() * 1000 + now.getMonth() * 31 + now.getDate();
+  let message;
+  if (birthday && birthday.slice(5) === monthDay) {
+    message = `Happy birthday${name ? `, ${name}` : ""}! Wishing you a wonderful day.`;
+  } else if (holidayNames[monthDay]) {
+    message = `${greeting}${name ? `, ${name}` : ""}. Happy ${holidayNames[monthDay]}!`;
+  } else {
+    message = `${greeting}${name ? `, ${name}` : ""}. ${closings[dateSeed % closings.length]}`;
+  }
+  staffGreeting.replaceChildren();
+  const greetingText = document.createElement("strong");
+  greetingText.textContent = message;
+  staffGreeting.append(greetingText);
+  staffDisplayName.textContent = name || "Staff member";
+  staffAvatar.src = trackerData.staff.picture || "./icon-192.png";
+}
+
+function resizeProfilePicture(file) {
+  return createImageBitmap(file).then((bitmap) => {
+    const cropSize = Math.min(bitmap.width, bitmap.height);
+    const sourceX = (bitmap.width - cropSize) / 2;
+    const sourceY = (bitmap.height - cropSize) / 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    canvas.getContext("2d").drawImage(bitmap, sourceX, sourceY, cropSize, cropSize, 0, 0, 256, 256);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.82);
+  });
+}
+
+function openStaffProfile() {
+  staffNameInput.value = trackerData.staff.name || "";
+  staffBirthdayInput.value = trackerData.staff.birthday || "";
+  selectedProfilePicture = trackerData.staff.picture || "";
+  profilePictureFile.value = "";
+  profilePicturePreview.src = selectedProfilePicture;
+  profilePicturePreview.hidden = !selectedProfilePicture;
+  profileError.textContent = "";
+  if (!staffProfileDialog.open) staffProfileDialog.showModal();
+}
+
+function formatTrackerDate(value) {
+  const date = parseDate(value);
+  return date ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date) : "Not scheduled";
+}
+
+function formatTrackerAmount(value) {
+  return `₦${Number(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function ringReminder() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    alarmAudio ||= new AudioContextClass();
+    if (alarmAudio.state === "suspended") alarmAudio.resume();
+    const oscillator = alarmAudio.createOscillator();
+    const volume = alarmAudio.createGain();
+    oscillator.frequency.value = 880;
+    volume.gain.setValueAtTime(0.0001, alarmAudio.currentTime);
+    volume.gain.exponentialRampToValueAtTime(0.12, alarmAudio.currentTime + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.0001, alarmAudio.currentTime + 0.38);
+    oscillator.connect(volume);
+    volume.connect(alarmAudio.destination);
+    oscillator.start();
+    oscillator.stop(alarmAudio.currentTime + 0.4);
+  } catch (error) {
+    // Audio is optional; browser notifications remain available when permitted.
+  }
+}
+
+function showBrowserReminder(title, body, tag) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const options = {
+    body,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag,
+    renotify: false,
+    vibrate: [350, 150, 350]
+  };
+  if (typeof navigator.setAppBadge === "function") {
+    navigator.setAppBadge(1).catch((error) => console.error("Could not set the app badge.", error));
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready
+      .then((registration) => registration.showNotification(title, options))
+      .catch((error) => {
+        console.error("Could not show a service-worker reminder.", error);
+        new Notification(title, options);
+      });
+  } else {
+    new Notification(title, options);
+  }
+}
+
+function checkLoanReminders() {
+  const today = trackerToday();
+  let changed = false;
+  for (const loan of trackerData.loans) {
+    const dueDate = getNextDueDate(loan);
+    if (!dueDate) continue;
+    loan.firedEvents ||= [];
+    loan.acknowledgedEvents ||= [];
+    const advanceDate = shiftTrackerDate(dueDate, -Number(loan.leadDays));
+    const events = [
+      { id: `${dueDate}:advance`, kind: "advance", date: advanceDate, label: `Repayment due in ${loan.leadDays} day${Number(loan.leadDays) === 1 ? "" : "s"}` },
+      { id: `${dueDate}:due`, kind: "due", date: dueDate, label: "Repayment is due today" }
+    ];
+    for (const reminder of events) {
+      if (today === reminder.date && !loan.firedEvents.includes(reminder.id)) {
+        loan.firedEvents.push(reminder.id);
+        changed = true;
+        ringReminder();
+        showBrowserReminder(
+          "Loan repayment reminder",
+          `${reminder.label}. Open the app to review the tracker.`,
+          `repayment-${loan.id}-${dueDate}-${reminder.kind}`
+        );
+      }
+    }
+  }
+  if (changed) {
+    saveTrackerData();
+    scheduleReminderSync();
+  }
+  renderLoans();
+}
+
+function makeLoanDetail(label, value) {
+  const item = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = `${label}: `;
+  item.append(strong, document.createTextNode(value));
+  return item;
+}
+
+function renderLoans() {
+  loanList.replaceChildren();
+  document.querySelector("#loan-count").textContent = `(${trackerData.loans.length})`;
+  if (!trackerData.loans.length) {
+    const empty = document.createElement("p");
+    empty.className = "tracker-empty";
+    empty.textContent = "No loans tracked yet. Add a repayment reminder to get started.";
+    loanList.append(empty);
+    return;
+  }
+
+  for (const loan of trackerData.loans) {
+    const dueDate = getNextDueDate(loan);
+    const card = document.createElement("article");
+    card.className = `loan-item${dueDate === trackerToday() ? " is-due" : ""}`;
+    const heading = document.createElement("div");
+    heading.className = "loan-item-heading";
+    const name = document.createElement("h3");
+    name.textContent = loan.customerName;
+    const amount = document.createElement("span");
+    amount.className = "loan-amount";
+    amount.textContent = formatTrackerAmount(loan.amount);
+    heading.append(name, amount);
+    const details = document.createElement("div");
+    details.className = "loan-meta";
+    details.append(
+      makeLoanDetail("Product applied for", loan.product || "Not recorded"),
+      makeLoanDetail("Phone", loan.phone),
+      makeLoanDetail("Address", loan.address),
+      makeLoanDetail("Frequency", loan.frequency === "staggered" ? "Staggered" : loan.frequency),
+      makeLoanDetail("Next repayment", dueDate ? formatTrackerDate(dueDate) : "Schedule complete"),
+      makeLoanDetail("Advance alert", `${loan.leadDays} day${Number(loan.leadDays) === 1 ? "" : "s"} before, plus due day`)
+    );
+    card.append(heading, details);
+
+    const activeAlerts = (loan.firedEvents || []).filter((id) => !(loan.acknowledgedEvents || []).includes(id));
+    for (const eventId of activeAlerts) {
+      const due = eventId.slice(0, 10);
+      const alert = document.createElement("div");
+      alert.className = "loan-alert";
+      const text = document.createElement("span");
+      text.textContent = eventId.endsWith(":due") ? `Due today: ${formatTrackerDate(due)}` : `Advance reminder: due ${formatTrackerDate(due)}`;
+      const stop = document.createElement("button");
+      stop.type = "button";
+      stop.className = "loan-action";
+      stop.dataset.acknowledge = eventId;
+      stop.dataset.loanId = loan.id;
+      stop.textContent = "Stop this alert";
+      alert.append(text, stop);
+      card.append(alert);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "loan-actions";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "loan-action delete";
+    remove.dataset.deleteLoan = loan.id;
+    remove.textContent = "Delete loan";
+    actions.append(remove);
+    card.append(actions);
+    loanList.append(card);
+  }
+}
+
+updateStaffGreeting();
+renderLoans();
+checkLoanReminders();
+openStaffProfile();
+setInterval(() => {
+  updateStaffGreeting();
+  checkLoanReminders();
+}, 60000);
+
+document.querySelector("#edit-staff-profile").addEventListener("click", openStaffProfile);
+staffProfileDialog.addEventListener("cancel", (event) => event.preventDefault());
+
+profilePictureFile.addEventListener("change", async () => {
+  const file = profilePictureFile.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) {
+    profileError.textContent = "Choose an image smaller than 8 MB.";
+    profilePictureFile.value = "";
+    return;
+  }
+  const submitButton = staffProfileForm.querySelector("button[type='submit']");
+  submitButton.disabled = true;
+  profileError.textContent = "Preparing profile picture...";
+  try {
+    selectedProfilePicture = await resizeProfilePicture(file);
+    profilePicturePreview.src = selectedProfilePicture;
+    profilePicturePreview.hidden = false;
+    profileError.textContent = "";
+  } catch (error) {
+    selectedProfilePicture = trackerData.staff.picture || "";
+    profilePictureFile.value = "";
+    profileError.textContent = "Could not read that image. Choose a different photo.";
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+staffProfileForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = staffNameInput.value.trim();
+  if (!name || !selectedProfilePicture) {
+    profileError.textContent = "Enter your name and choose a profile picture to continue.";
+    return;
+  }
+  trackerData.staff = {
+    name,
+    birthday: staffBirthdayInput.value,
+    picture: selectedProfilePicture
+  };
+  if (!saveTrackerData()) {
+    profileError.textContent = "Could not save the profile on this device. Free up browser storage and try again.";
+    return;
+  }
+  updateStaffGreeting();
+  staffProfileDialog.close();
+});
+
+frequencyInput.addEventListener("change", () => {
+  const staggered = frequencyInput.value === "staggered";
+  staggeredDatesField.hidden = !staggered;
+  staggeredDatesInput.required = staggered;
+});
+
+trackerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const amountValue = document.querySelector("#customer-amount").value.replace(/,/g, "").trim();
+  const amount = Number(amountValue);
+  const firstDueDate = document.querySelector("#first-repayment-date").value;
+  if (!Number.isFinite(amount) || amount <= 0 || !parseDate(firstDueDate) || firstDueDate < trackerToday()) {
+    showTrackerStatus("Enter a positive amount and a valid repayment date today or later.", "error");
+    return;
+  }
+  let staggeredDates = [];
+  if (frequencyInput.value === "staggered") {
+    staggeredDates = [...new Set(staggeredDatesInput.value.split(/[\s,]+/).map((date) => date.trim()).filter(Boolean))].sort();
+    if (!staggeredDates.length || staggeredDates.some((date) => !parseDate(date) || date < trackerToday()) || !staggeredDates.includes(firstDueDate)) {
+      showTrackerStatus("Enter valid staggered dates from today onward and include the first repayment date.", "error");
+      return;
+    }
+  }
+
+  const formData = new FormData(trackerForm);
+  const loan = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    customerName: String(formData.get("customerName")).trim(),
+    phone: String(formData.get("phone")).trim(),
+    address: String(formData.get("address")).trim(),
+    product: String(formData.get("product")).trim(),
+    amount,
+    frequency: frequencyInput.value,
+    firstDueDate,
+    nextDueDate: firstDueDate,
+    paymentIndex: 0,
+    leadDays: Number(formData.get("leadDays")),
+    staggeredDates,
+    firedEvents: [],
+    acknowledgedEvents: []
+  };
+  trackerData.loans.push(loan);
+  if (!saveTrackerData()) {
+    trackerData.loans.pop();
+    return;
+  }
+  trackerForm.reset();
+  frequencyInput.value = "monthly";
+  staggeredDatesField.hidden = true;
+  staggeredDatesInput.required = false;
+  showTrackerStatus("Repayment reminder saved on this device.", "success");
+  if (alarmAudio?.state === "suspended") alarmAudio.resume();
+  scheduleReminderSync();
+  checkLoanReminders();
+  showScreen("tracker-screen");
+});
+
+loanList.addEventListener("click", (event) => {
+  const stopButton = event.target.closest("[data-acknowledge]");
+  if (stopButton) {
+    const loan = trackerData.loans.find((item) => item.id === stopButton.dataset.loanId);
+    if (loan) {
+      loan.acknowledgedEvents ||= [];
+      if (!loan.acknowledgedEvents.includes(stopButton.dataset.acknowledge)) loan.acknowledgedEvents.push(stopButton.dataset.acknowledge);
+      saveTrackerData();
+      renderLoans();
+    }
+    return;
+  }
+  const deleteButton = event.target.closest("[data-delete-loan]");
+  if (deleteButton && window.confirm("Delete this repayment reminder from this device?")) {
+    trackerData.loans = trackerData.loans.filter((loan) => loan.id !== deleteButton.dataset.deleteLoan);
+    saveTrackerData();
+    scheduleReminderSync();
+    renderLoans();
+  }
+});
+
+async function updateNotificationButton() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    const isRegistered = localStorage.getItem(PUSH_DEVICE_REGISTERED_KEY) === "true";
+    notificationButton.textContent = subscription && isRegistered ? "Disable closed-app alerts" : "Enable closed-app alerts";
+    reminderSyncButton.hidden = !subscription || !isRegistered;
+    if (subscription && isRegistered) {
+      await syncReminderSchedule();
+    }
+  } catch (error) {
+    console.error("Could not read the push subscription.", error);
+    showTrackerStatus(`Closed-app alerts could not sync: ${error.message}`, "error");
+  }
+}
+
+async function enableClosedAppAlerts() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    throw new Error("This browser does not support push notifications. You can still check reminders while the app is open.");
+  }
+  if (!window.isSecureContext) {
+    throw new Error("Push notifications require a secure website connection.");
+  }
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") {
+    throw new Error("Notifications were not allowed. Enable them in your phone settings and try again.");
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+  const configResponse = await fetch("./api/push/config", { cache: "no-store" });
+  let config;
+  try {
+    config = await configResponse.json();
+  } catch {
+    throw new Error("The push service returned an unreadable configuration.");
+  }
+  if (!configResponse.ok || !config.publicKey) {
+    throw new Error(config.error || "Closed-app notifications are not configured on the server yet.");
+  }
+
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    const paddedKey = config.publicKey.replace(/-/g, "+").replace(/_/g, "/").padEnd(
+      Math.ceil(config.publicKey.length / 4) * 4,
+      "="
+    );
+    const binaryKey = atob(paddedKey);
+    const applicationServerKey = Uint8Array.from(binaryKey, (character) => character.charCodeAt(0));
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey
+    });
+  }
+
+  await pushApiRequest("./api/push/subscribe", "POST", { subscription: subscription.toJSON() });
+  localStorage.setItem(PUSH_DEVICE_REGISTERED_KEY, "true");
+  notificationButton.textContent = "Disable closed-app alerts";
+  reminderSyncButton.hidden = false;
+  await syncReminderSchedule();
+  showTrackerStatus("Closed-app alerts enabled. Sound and vibration follow your phone’s notification settings.", "success");
+}
+
+async function disableClosedAppAlerts() {
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  if (localStorage.getItem(PUSH_DEVICE_TOKEN_KEY)) {
+    await pushApiRequest("./api/push/subscribe", "DELETE");
+  }
+  if (subscription) await subscription.unsubscribe();
+  localStorage.removeItem(PUSH_DEVICE_TOKEN_KEY);
+  localStorage.removeItem(PUSH_DEVICE_REGISTERED_KEY);
+  notificationButton.textContent = "Enable closed-app alerts";
+  reminderSyncButton.hidden = true;
+  clearAppBadge();
+  showTrackerStatus("Closed-app alerts disabled.", "success");
+}
+
+notificationButton.addEventListener("click", async () => {
+  notificationButton.disabled = true;
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      await enableClosedAppAlerts();
+      return;
+    }
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    const isRegistered = localStorage.getItem(PUSH_DEVICE_REGISTERED_KEY) === "true";
+    if (subscription && isRegistered) await disableClosedAppAlerts();
+    else await enableClosedAppAlerts();
+  } catch (error) {
+    showTrackerStatus(error.message || "Could not update notification settings.", "error");
+  } finally {
+    notificationButton.disabled = false;
+  }
+});
+
+reminderSyncButton.addEventListener("click", async () => {
+  reminderSyncButton.disabled = true;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription || localStorage.getItem(PUSH_DEVICE_REGISTERED_KEY) !== "true") {
+      await enableClosedAppAlerts();
+      return;
+    }
+    await syncReminderSchedule();
+    showTrackerStatus("Reminder dates synced for closed-app alerts.", "success");
+  } catch (error) {
+    showTrackerStatus(`Reminder dates could not sync: ${error.message}`, "error");
+  } finally {
+    reminderSyncButton.disabled = false;
+  }
+});
+
+const installButton = document.querySelector("#install-app");
+const installMessage = document.querySelector("#install-message");
+let pendingInstallPrompt = null;
+
+function showInstallMessage(message) {
+  installMessage.textContent = message;
+  installMessage.hidden = false;
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  pendingInstallPrompt = event;
+  installButton.textContent = "Install LoanCalculator";
+});
+
+installButton.addEventListener("click", async () => {
+  if (pendingInstallPrompt) {
+    const installPrompt = pendingInstallPrompt;
+    pendingInstallPrompt = null;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      showInstallMessage(
+        choice.outcome === "accepted"
+          ? "LoanCalculator was added to your device."
+          : "Installation was canceled. You can install it later from your browser menu."
+      );
+    } catch (error) {
+      console.error("Could not open the app installation prompt.", error);
+      showInstallMessage("Could not open the installation prompt. Try installing from your browser menu.");
+    }
+    return;
+  }
+
+  const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isAppleMobile) {
+    showInstallMessage("To install LoanCalculator, tap Share, then choose Add to Home Screen.");
+  } else if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+    showInstallMessage("LoanCalculator is already installed on this device.");
+  } else {
+    showInstallMessage("Open this page in a supported browser over HTTPS, then choose Install app or Add to Home screen from the browser menu.");
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  pendingInstallPrompt = null;
+  showInstallMessage("LoanCalculator is installed and ready to use offline.");
+});
+
+if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+  installButton.hidden = true;
+}
+
+window.addEventListener("load", () => {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+    return;
+  }
+  navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+    .then(() => updateNotificationButton())
+    .catch((error) => {
+      console.error("Could not register offline support.", error);
+      showInstallMessage("Offline support could not be enabled. Open this app from its secure website and reload to try again.");
+    });
+});
+
+window.addEventListener("focus", clearAppBadge);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) clearAppBadge();
+});
+</script>
+  </body>
+</html>

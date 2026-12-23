@@ -1,0 +1,31 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "npf-mobile-push",
+  "main": "index.js",
+  "account_id": "09a8183868bbf6898e2c1fe1007aa7dc",
+  "compatibility_date": "2026-12-23",
+  "kv_namespaces": [
+    {
+      "binding": "REMINDERS_KV",
+      "id": "__KV_NAMESPACE_ID__"
+    }
+  ],
+  "vars": {
+    "VAPID_SUBJECT": "https://npf-mobile-calculator.pages.dev",
+    "VAPID_PUBLIC_KEY": "__VAPID_PUBLIC_KEY__"
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "npf-mobile-calculator",
+  "account_id": "09a8183868bbf6898e2c1fe1007aa7dc",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-23",
+  "kv_namespaces": [
+    {
+      "binding": "REMINDERS_KV",
+      "id": "__KV_NAMESPACE_ID__"
+    }
+  ],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "__VAPID_PUBLIC_KEY__"
+  }
+}

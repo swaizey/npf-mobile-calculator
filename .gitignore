@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+/.env
+.env.*
+!.env.example
+.wrangler-deploy.jsonc
+/worker/.wrangler-secrets.json
+/wrangler.jsonc
+dist/
