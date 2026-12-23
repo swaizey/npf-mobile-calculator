@@ -364,17 +364,17 @@ footer span { padding: 0 5px; color: #c4cbce; }
         <form id="staff-profile-form">
           <div class="step-label">STAFF PROFILE</div>
           <h2 id="profile-title">Who's opening the app?</h2>
-          <p>Enter the staff member's details for the welcome greeting. This is not a login.</p>
+          <p>Name and photo are optional. Leave them blank to be greeted as NPF staff 😠. This is not a login.</p>
           <div class="profile-photo-picker">
             <img class="profile-photo-preview" id="profile-picture-preview" alt="Selected staff profile photo" hidden />
             <label class="field">
-              <span>Profile picture</span>
+              <span>Profile picture (optional)</span>
               <input id="profile-picture-file" type="file" accept="image/*" />
             </label>
           </div>
           <label class="field">
-            <span>Staff full name</span>
-            <input id="staff-name" type="text" autocomplete="name" placeholder="e.g. Elizabeth Okafor" required />
+            <span>Staff full name (optional)</span>
+            <input id="staff-name" type="text" autocomplete="name" placeholder="e.g. Elizabeth Okafor" />
           </label>
           <label class="field" style="margin-top: 13px">
             <span>Birthday</span>
@@ -1327,7 +1327,8 @@ const holidayNames = {
 };
 
 function updateStaffGreeting() {
-  const name = trackerData.staff.name || "";
+  const name = typeof trackerData.staff.name === "string" ? trackerData.staff.name.trim() : "";
+  const displayName = name || "NPF staff 😠";
   const now = new Date();
   const birthday = trackerData.staff.birthday || "";
   const monthDay = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -1344,17 +1345,17 @@ function updateStaffGreeting() {
   const dateSeed = now.getFullYear() * 1000 + now.getMonth() * 31 + now.getDate();
   let message;
   if (birthday && birthday.slice(5) === monthDay) {
-    message = `Happy birthday${name ? `, ${name}` : ""}! Wishing you a wonderful day.`;
+    message = `Happy birthday, ${displayName}! Wishing you a wonderful day.`;
   } else if (holidayNames[monthDay]) {
-    message = `${greeting}${name ? `, ${name}` : ""}. Happy ${holidayNames[monthDay]}!`;
+    message = `${greeting}, ${displayName}. Happy ${holidayNames[monthDay]}!`;
   } else {
-    message = `${greeting}${name ? `, ${name}` : ""}. ${closings[dateSeed % closings.length]}`;
+    message = `${greeting}, ${displayName}. ${closings[dateSeed % closings.length]}`;
   }
   staffGreeting.replaceChildren();
   const greetingText = document.createElement("strong");
   greetingText.textContent = message;
   staffGreeting.append(greetingText);
-  staffDisplayName.textContent = name || "Staff member";
+  staffDisplayName.textContent = displayName;
   staffAvatar.src = trackerData.staff.picture || "./icon-192.png";
 }
 
@@ -1381,6 +1382,13 @@ function openStaffProfile() {
   profilePicturePreview.hidden = !selectedProfilePicture;
   profileError.textContent = "";
   if (!staffProfileDialog.open) staffProfileDialog.showModal();
+}
+
+function hasCompletedStaffProfileSetup() {
+  return trackerData.staff.profileSetupComplete === true ||
+    [trackerData.staff.name, trackerData.staff.picture, trackerData.staff.birthday].some((value) =>
+      typeof value === "string" && value.trim() !== ""
+    );
 }
 
 function formatTrackerDate(value) {
@@ -1547,7 +1555,7 @@ function renderLoans() {
 updateStaffGreeting();
 renderLoans();
 checkLoanReminders();
-openStaffProfile();
+if (!hasCompletedStaffProfileSetup()) openStaffProfile();
 setInterval(() => {
   updateStaffGreeting();
   checkLoanReminders();
@@ -1584,14 +1592,11 @@ profilePictureFile.addEventListener("change", async () => {
 staffProfileForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = staffNameInput.value.trim();
-  if (!name || !selectedProfilePicture) {
-    profileError.textContent = "Enter your name and choose a profile picture to continue.";
-    return;
-  }
   trackerData.staff = {
     name,
     birthday: staffBirthdayInput.value,
-    picture: selectedProfilePicture
+    picture: selectedProfilePicture,
+    profileSetupComplete: true
   };
   if (!saveTrackerData()) {
     profileError.textContent = "Could not save the profile on this device. Free up browser storage and try again.";
