@@ -21,6 +21,45 @@ test("stores only allowed reminder schedule fields", () => {
   assert.equal(stored.frequency, "weekly");
 });
 
+test("accepts the new recurring repayment frequencies", () => {
+  for (const frequency of ["biweekly", "bimonthly", "quarterly"]) {
+    const [stored] = validateReminderSchedule([{
+      id: "loan-123",
+      frequency,
+      firstDueDate: "2026-12-24",
+      nextDueDate: "2026-12-24",
+      leadDays: 1
+    }]);
+    assert.equal(stored.frequency, frequency);
+  }
+});
+
+test("validates and stores loan term metadata used to stop reminders at maturity", () => {
+  const [stored] = validateReminderSchedule([{
+    id: "loan-123",
+    frequency: "weekly",
+    firstDueDate: "2026-12-24",
+    nextDueDate: "2026-12-24",
+    paymentIndex: 0,
+    leadDays: 1,
+    durationMonths: 1,
+    bookedDate: "2026-12-01",
+    scheduleAnchorDate: "2026-12-24"
+  }]);
+  assert.equal(stored.durationMonths, 1);
+  assert.equal(stored.bookedDate, "2026-12-01");
+  assert.throws(() => validateReminderSchedule([{
+    id: "loan-123",
+    frequency: "weekly",
+    firstDueDate: "2026-12-24",
+    nextDueDate: "2026-12-24",
+    leadDays: 1,
+    durationMonths: 1,
+    bookedDate: "2026-12-01",
+    scheduleAnchorDate: "2027-01-02"
+  }]), /invalid loan term/i);
+});
+
 test("rejects invalid dates and time zones", () => {
   assert.throws(() => validateReminderSchedule([{
     id: "loan-123",

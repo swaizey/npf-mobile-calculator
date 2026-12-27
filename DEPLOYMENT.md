@@ -2,7 +2,7 @@
 
 Closed-app reminders use the phone's clock and time zone, plus a Cloudflare Worker that checks the saved repayment schedule hourly and sends Web Push notifications. The browser does not reliably run scheduled code after a PWA is closed, so local-only reminders cannot guarantee closed-app delivery.
 
-Cloudflare KV stores only the push subscription, reminder dates/frequency/lead time, device time zone, and hashed event markers. Customer names, addresses, phone numbers, and loan amounts remain in the browser. Push notifications use generic text. KV does not need a SQL database or migration.
+Cloudflare KV stores only the push subscription, reminder dates/frequency/loan term metadata/lead time, device time zone, and hashed event markers. Customer names, addresses, phone numbers, and loan amounts remain in the browser. Push notifications use generic text. KV does not need a SQL database or migration.
 
 ## GitHub setup
 

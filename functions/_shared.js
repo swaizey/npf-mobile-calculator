@@ -60,6 +60,14 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+function addMonths(value, months) {
+  const anchor = new Date(`${value}T00:00:00Z`);
+  const nextMonth = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0)).getUTCDate();
+  nextMonth.setUTCDate(Math.min(anchor.getUTCDate(), lastDay));
+  return nextMonth.toISOString().slice(0, 10);
+}
+
 export function validateTimeZone(value) {
   if (typeof value !== "string" || value.length > 64) {
     throw new Error("A valid device time zone is required.");
@@ -80,11 +88,29 @@ export function validateReminderSchedule(value) {
   return value.map((reminder) => {
     if (!reminder || typeof reminder !== "object" || Array.isArray(reminder)
         || typeof reminder.id !== "string" || !/^[A-Za-z0-9:_-]{1,100}$/.test(reminder.id)
-        || !["daily", "weekly", "monthly", "staggered"].includes(reminder.frequency)
+        || !["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "staggered"].includes(reminder.frequency)
         || !isValidDate(reminder.firstDueDate)
         || !isValidDate(reminder.nextDueDate)
         || ![1, 3].includes(Number(reminder.leadDays))) {
       throw new Error("A reminder has invalid schedule details.");
+    }
+
+    const hasLoanTerm = reminder.durationMonths !== undefined
+      || reminder.bookedDate !== undefined
+      || reminder.scheduleAnchorDate !== undefined;
+    const durationMonths = Number(reminder.durationMonths);
+    const bookedDate = reminder.bookedDate;
+    const scheduleAnchorDate = reminder.scheduleAnchorDate === undefined
+      ? reminder.firstDueDate
+      : reminder.scheduleAnchorDate;
+    if (hasLoanTerm && (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 24
+        || !isValidDate(bookedDate) || !isValidDate(scheduleAnchorDate)
+        || bookedDate > reminder.firstDueDate
+        || reminder.firstDueDate > addMonths(bookedDate, durationMonths)
+        || scheduleAnchorDate < bookedDate
+        || scheduleAnchorDate > addMonths(bookedDate, durationMonths)
+        || reminder.nextDueDate > addMonths(bookedDate, durationMonths))) {
+      throw new Error("A reminder has invalid loan term details.");
     }
 
     const paymentIndex = Number(reminder.paymentIndex || 0);
@@ -113,6 +139,7 @@ export function validateReminderSchedule(value) {
       nextDueDate: reminder.nextDueDate,
       paymentIndex,
       leadDays: Number(reminder.leadDays),
+      ...(hasLoanTerm ? { durationMonths, bookedDate, scheduleAnchorDate } : {}),
       staggeredDates,
       complete: reminder.complete === true
     };

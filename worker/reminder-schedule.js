@@ -4,11 +4,30 @@ function shiftDate(value, days) {
   return date.toISOString().slice(0, 10);
 }
 
-function nextMonthlyDate(firstDueDate, paymentIndex) {
+function addMonths(value, months) {
+  const anchor = new Date(`${value}T00:00:00Z`);
+  const nextMonth = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0)).getUTCDate();
+  nextMonth.setUTCDate(Math.min(anchor.getUTCDate(), lastDay));
+  return nextMonth.toISOString().slice(0, 10);
+}
+
+function maturityDate(reminder) {
+  return reminder.bookedDate && reminder.durationMonths
+    ? addMonths(reminder.bookedDate, reminder.durationMonths)
+    : "";
+}
+
+function capAtMaturity(reminder, date) {
+  const maturity = maturityDate(reminder);
+  return maturity && date > maturity ? maturity : date;
+}
+
+function nextMonthlyDate(firstDueDate, paymentIndex, monthsPerPayment) {
   const anchorDate = new Date(`${firstDueDate}T00:00:00Z`);
   const nextMonth = new Date(Date.UTC(
     anchorDate.getUTCFullYear(),
-    anchorDate.getUTCMonth() + paymentIndex,
+    anchorDate.getUTCMonth() + paymentIndex * monthsPerPayment,
     1
   ));
   const lastDay = new Date(Date.UTC(
@@ -21,26 +40,44 @@ function nextMonthlyDate(firstDueDate, paymentIndex) {
 }
 
 function nextDue(reminder, currentDate, paymentIndex) {
+  const maturity = maturityDate(reminder);
+  if (maturity && currentDate >= maturity) return { date: "", paymentIndex };
   if (reminder.frequency === "daily") {
-    return { date: shiftDate(currentDate, 1), paymentIndex };
+    return { date: capAtMaturity(reminder, shiftDate(currentDate, 1)), paymentIndex };
   }
   if (reminder.frequency === "weekly") {
-    return { date: shiftDate(currentDate, 7), paymentIndex };
+    return { date: capAtMaturity(reminder, shiftDate(currentDate, 7)), paymentIndex };
   }
-  if (reminder.frequency === "monthly") {
+  if (reminder.frequency === "biweekly") {
+    return { date: capAtMaturity(reminder, shiftDate(currentDate, 14)), paymentIndex };
+  }
+  const monthsPerPayment = {
+    monthly: 1,
+    bimonthly: 2,
+    quarterly: 3
+  }[reminder.frequency];
+  if (monthsPerPayment) {
     const nextIndex = paymentIndex + 1;
     return {
-      date: nextMonthlyDate(reminder.firstDueDate, nextIndex),
+      date: capAtMaturity(
+        reminder,
+        nextMonthlyDate(reminder.scheduleAnchorDate || reminder.firstDueDate, nextIndex, monthsPerPayment)
+      ),
       paymentIndex: nextIndex
     };
   }
-  const date = reminder.staggeredDates.find((scheduledDate) => scheduledDate > currentDate) || "";
+  const date = capAtMaturity(
+    reminder,
+    reminder.staggeredDates.find((scheduledDate) => scheduledDate > currentDate) || ""
+  );
   return { date, paymentIndex };
 }
 
 function currentDueDate(reminder, today) {
   if (reminder.complete) return "";
   let date = reminder.nextDueDate;
+  const maturity = maturityDate(reminder);
+  if (maturity && date > maturity) date = maturity;
   let paymentIndex = reminder.paymentIndex;
   for (let count = 0; date && date < today && count < 10000; count += 1) {
     const next = nextDue(reminder, date, paymentIndex);

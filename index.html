@@ -202,13 +202,21 @@ footer span { padding: 0 5px; color: #c4cbce; }
 .loan-item.is-due { border-left-color: #bd6d34; background: #fffaf5; }
 .loan-item-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .loan-item-heading h3 { margin: 0; color: #20332f; font-size: 14px; }
-.loan-amount { flex: 0 0 auto; color: #16775a; font-size: 13px; font-weight: 700; }
 .loan-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; margin: 12px 0 0; color: #67746f; font-size: 11px; }
 .loan-meta strong { color: #344740; font-weight: 600; }
 .loan-alert { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eadfce; color: #8b542c; font-size: 11px; line-height: 1.4; }
 .loan-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px; }
 .loan-action { padding: 4px 0; color: #16775a; border: 0; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
 .loan-action.delete { color: #a45b52; }
+.loan-open-button { margin-top: 11px; padding: 0; color: #16775a; border: 0; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
+.loan-open-button:hover { color: #10543f; }
+.loan-detail-plan { margin: 15px 0 0; padding: 13px; color: #344740; border: 1px solid #e5eae9; border-radius: 7px; background: #f7faf8; font-size: 12px; line-height: 1.5; }
+.loan-detail-schedule { margin-top: 22px; }
+.loan-detail-schedule h3 { margin: 0 0 10px; color: #20332f; font-size: 14px; }
+.loan-detail-form { display: grid; gap: 14px; margin-top: 18px; padding: 15px; border: 1px solid #e5eae9; border-radius: 7px; background: #fbfcfc; }
+.loan-detail-form .field select, .loan-detail-form .field input { height: 40px; }
+.loan-detail-form-status { min-height: 18px; margin: 0; color: #b34135; font-size: 11px; }
+.loan-detail-form-actions { display: flex; justify-content: flex-end; gap: 14px; }
 .tracker-heading-count { color: #82908e; font-size: 11px; font-weight: 500; }
 
 @media (max-width: 980px) {
@@ -442,16 +450,29 @@ footer span { padding: 0 5px; color: #c4cbce; }
               <label class="field"><span>Customer full name</span><input id="customer-name" name="customerName" type="text" autocomplete="name" required /></label>
               <label class="field"><span>Phone number</span><input id="customer-phone" name="phone" type="tel" autocomplete="tel" required /></label>
               <label class="field span-all"><span>Customer address</span><input id="customer-address" name="address" type="text" autocomplete="street-address" required /></label>
-              <label class="field"><span>Amount applied (₦)</span><input id="customer-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="1,000,000" required /></label>
+              <label class="field"><span>Amount applied (₦)</span><input id="customer-amount" name="amount" type="text" inputmode="decimal" placeholder="1,000,000.00" required /></label>
               <label class="field"><span>Loan product applied for</span><select id="customer-product" name="product" required><option value="">Select a product</option><option value="Term Loan">Term Loan</option><option value="Other Micro Loan">Other Micro Loan</option><option value="Sharp Sharp">Sharp Sharp</option><option value="BetaWoman">BetaWoman</option><option value="SME">SME</option><option value="Micro Loan">Micro Loan</option></select></label>
-              <label class="field"><span>Repayment frequency</span><select id="repayment-frequency" name="frequency" required><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="staggered">Staggered dates</option></select></label>
-              <label class="field"><span>First repayment date</span><input id="first-repayment-date" name="firstDueDate" type="date" required /></label>
+              <label class="field"><span>Repayment frequency</span><select id="repayment-frequency" name="frequency" required><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly" selected>Monthly</option><option value="bimonthly">Every 2 months</option><option value="quarterly">Quarterly</option></select></label>
+              <label class="field"><span>Loan term (months)</span><input id="tracker-duration" name="durationMonths" type="number" min="1" max="24" step="1" value="12" required /></label>
+              <label class="field"><span>Date loan was booked</span><input id="loan-booked-date" name="bookedDate" type="date" required /></label>
+              <label class="field"><span>First repayment date (auto-calculated)</span><input id="first-repayment-date" name="firstDueDate" type="date" required readonly /></label>
               <label class="field"><span>Advance reminder</span><select id="reminder-lead" name="leadDays" required><option value="1">1 day before, and on due date</option><option value="3">3 days before, and on due date</option></select></label>
-              <label class="field span-all" id="staggered-dates-field" hidden><span>Staggered repayment dates</span><textarea id="staggered-dates" name="staggeredDates" rows="4" placeholder="One date per line, YYYY-MM-DD"></textarea></label>
               <p class="tracker-status span-all" id="tracker-status" role="status" aria-live="polite"></p>
               <button class="primary-button tracker-submit" type="submit"><span>Save repayment reminder</span><span aria-hidden="true">→</span></button>
             </div>
           </form>
+        </section>
+
+        <section class="app-screen" id="loan-detail-screen" hidden>
+          <section class="intro">
+            <button class="text-button" type="button" data-screen-target="tracker-screen">← Back to tracker</button>
+            <div class="eyebrow">LOAN DETAILS</div>
+            <h1 id="loan-detail-title">Loan details</h1>
+            <p>Review the customer information and repayment plan for this loan.</p>
+          </section>
+          <section class="panel tracker-panel" aria-labelledby="loan-detail-title">
+            <div id="loan-detail-content"></div>
+          </section>
         </section>
 
         <section class="app-screen" id="calculator-screen" hidden>
@@ -481,6 +502,17 @@ footer span { padding: 0 5px; color: #c4cbce; }
                 <option value="BetaWoman">BetaWoman</option>
                 <option value="SME">SME</option>
                 <option value="Micro Loan">Micro Loan</option>
+              </select>
+            </label>
+            <label class="field conditional-field" id="repayment-frequency-field" hidden>
+              <span>Repayment frequency</span>
+              <select id="calculator-repayment-frequency" name="repaymentFrequency">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="biweekly">Every 2 weeks</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="bimonthly">Every 2 months</option>
+                <option value="quarterly">Quarterly</option>
               </select>
             </label>
             <label class="field conditional-field" id="sme-savings-field" hidden>
@@ -516,7 +548,7 @@ footer span { padding: 0 5px; color: #c4cbce; }
               </div>
             </div>
             <div class="calculator-summary">
-              <div class="summary-item"><span>Average monthly repayment</span><strong id="average-repayment"></strong></div>
+              <div class="summary-item"><span id="average-repayment-label">Average repayment</span><strong id="average-repayment"></strong></div>
               <div class="summary-item"><span>Total interest</span><strong id="total-interest"></strong></div>
               <div class="summary-item"><span>Total repayment</span><strong id="total-repayment"></strong></div>
             </div>
@@ -650,7 +682,7 @@ function parseDate(value) {
   return date;
 }
 
-function formatDate(date) {
+function formatISODate(date) {
   return date.toISOString().slice(0, 10);
 }
 
@@ -662,6 +694,16 @@ const LOAN_PRODUCT_TERMS = {
   SME: { annualRate: 0.28, mandatorySavingsPercent: 30, dailyRate: false, managementFee: true, maximumDuration: 12 },
   "Micro Loan": { annualRate: 0.48, mandatorySavingsPercent: 30, dailyRate: true, managementFee: false, maximumDuration: 12 }
 };
+
+const REPAYMENT_FREQUENCIES = {
+  daily: { label: "Daily", unit: "days", interval: 1 },
+  weekly: { label: "Weekly", unit: "days", interval: 7 },
+  biweekly: { label: "Every 2 weeks", unit: "days", interval: 14 },
+  monthly: { label: "Monthly", unit: "months", interval: 1 },
+  bimonthly: { label: "Every 2 months", unit: "months", interval: 2 },
+  quarterly: { label: "Quarterly", unit: "months", interval: 3 }
+};
+const FREQUENCY_FLEXIBLE_PRODUCTS = ["SME", "Micro Loan", "BetaWoman"];
 
 function getLoanProductTerms(product, mandatorySavingsPercent) {
   const terms = LOAN_PRODUCT_TERMS[product];
@@ -677,6 +719,30 @@ function getLoanProductTerms(product, mandatorySavingsPercent) {
       : `Mandatory savings for ${product} must be ${terms.mandatorySavingsPercent}%.`);
   }
   return { ...terms, mandatorySavingsPercent: savingsPercent };
+}
+
+function getRepaymentFrequencies(product) {
+  return FREQUENCY_FLEXIBLE_PRODUCTS.includes(product)
+    ? Object.keys(REPAYMENT_FREQUENCIES)
+    : ["monthly"];
+}
+
+function getRepaymentFrequencyLabel(frequency) {
+  return REPAYMENT_FREQUENCIES[frequency]?.label || "Monthly";
+}
+
+function getRepaymentDateDescription(frequency) {
+  if (frequency === "monthly") {
+    return "Monthly on the corresponding day after the first repayment period; if that day does not occur in a month, payment is due on that month's last day.";
+  }
+  const descriptions = {
+    daily: "Every day",
+    weekly: "Every 7 days",
+    biweekly: "Every 14 days",
+    bimonthly: "Every 2 months",
+    quarterly: "Every 3 months"
+  };
+  return `${descriptions[frequency]} after the first repayment date, with the final instalment due on maturity.`;
 }
 
 function getMaximumLoanDuration(product) {
@@ -760,8 +826,8 @@ function calculateOfferLetterValues(customer) {
   const managementFee = terms.managementFee ? roundCurrency(principal * 0.01) : 0;
   return {
     approvedAmount: principal,
-    effectiveDate: effectiveDate ? formatDate(effectiveDate) : null,
-    expiryDate: expiryDate ? formatDate(expiryDate) : null,
+    effectiveDate: effectiveDate ? formatISODate(effectiveDate) : null,
+    expiryDate: expiryDate ? formatISODate(expiryDate) : null,
     managementFee,
     managementFeeVat: roundCurrency(managementFee * 0.075),
     mandatorySavings: roundCurrency(principal * terms.mandatorySavingsPercent / 100),
@@ -770,7 +836,59 @@ function calculateOfferLetterValues(customer) {
   };
 }
 
-function calculateLoanSchedule(principalValue, durationMonthsValue, product, drawdownDate) {
+function addRepaymentInterval(date, frequency, count) {
+  const details = REPAYMENT_FREQUENCIES[frequency];
+  return details.unit === "days"
+    ? addDays(date, details.interval * count)
+    : addMonths(date, details.interval * count);
+}
+
+function getFirstRepaymentDate(drawdownDateValue, frequency, earliestDateValue = drawdownDateValue) {
+  const drawdown = parseDate(drawdownDateValue);
+  const earliestDate = parseDate(earliestDateValue);
+  if (!drawdown) throw new Error("Enter a valid loan start date.");
+  if (!earliestDate || earliestDate < drawdown) {
+    throw new Error("The earliest repayment date must be on or after the loan start date.");
+  }
+  if (!Object.prototype.hasOwnProperty.call(REPAYMENT_FREQUENCIES, frequency)) {
+    throw new Error("Choose a valid repayment frequency.");
+  }
+
+  for (let count = 1; count < 10000; count += 1) {
+    const dueDate = addRepaymentInterval(drawdown, frequency, count);
+    if (dueDate >= earliestDate) return dueDate.toISOString().slice(0, 10);
+  }
+  throw new Error("Could not calculate the first repayment date.");
+}
+
+function getRepaymentDates(drawdown, durationMonths, frequency, firstPaymentDateValue) {
+  const maturityDate = addMonths(drawdown, durationMonths);
+  const firstPaymentDate = firstPaymentDateValue ? parseDate(firstPaymentDateValue) : null;
+  if (firstPaymentDateValue && (!firstPaymentDate || firstPaymentDate < drawdown || firstPaymentDate > maturityDate)) {
+    throw new Error("The first repayment date must be on or after the loan start date and within the loan term.");
+  }
+
+  const anchorDate = firstPaymentDate || drawdown;
+  const firstInterval = firstPaymentDate ? 0 : 1;
+  const dates = [];
+  for (let count = firstInterval; count < 10000; count += 1) {
+    const dueDate = addRepaymentInterval(anchorDate, frequency, count);
+    if (dueDate > maturityDate) break;
+    dates.push(dueDate);
+  }
+  if (!dates.length) dates.push(maturityDate);
+  if (dates[dates.length - 1] < maturityDate) dates.push(maturityDate);
+  return dates;
+}
+
+function calculateLoanSchedule(
+  principalValue,
+  durationMonthsValue,
+  product,
+  drawdownDate,
+  repaymentFrequencyValue = "monthly",
+  firstPaymentDateValue
+) {
   const principal = roundCurrency(Number(principalValue));
   const durationMonths = Number(durationMonthsValue);
   const drawdown = parseDate(drawdownDate);
@@ -788,14 +906,23 @@ function calculateLoanSchedule(principalValue, durationMonthsValue, product, dra
   if (durationMonths > terms.maximumDuration) {
     throw new Error(`${product} duration must not exceed ${terms.maximumDuration} months.`);
   }
+  const repaymentFrequency = repaymentFrequencyValue || "monthly";
+  if (!REPAYMENT_FREQUENCIES[repaymentFrequency]) {
+    throw new Error("Choose a valid repayment frequency.");
+  }
+  if (!getRepaymentFrequencies(product).includes(repaymentFrequency)) {
+    throw new Error(`Non-monthly repayment frequencies are only available for ${FREQUENCY_FLEXIBLE_PRODUCTS.join(", ")}.`);
+  }
+
   const annualRate = terms.annualRate;
-  const fixedPrincipal = roundCurrency(principal / durationMonths);
+  const dueDates = getRepaymentDates(drawdown, durationMonths, repaymentFrequency, firstPaymentDateValue);
+  const fixedPrincipal = roundCurrency(principal / dueDates.length);
   let outstandingPrincipal = principal;
   let previousDate = drawdown;
   const installments = [];
 
-  for (let index = 0; index < durationMonths; index += 1) {
-    const dueDate = addMonths(drawdown, index + 1);
+  for (let index = 0; index < dueDates.length; index += 1) {
+    const dueDate = dueDates[index];
     const daysInPeriod = Math.round((dueDate - previousDate) / 86400000);
     const principalPayment = index === durationMonths - 1
       ? outstandingPrincipal
@@ -806,7 +933,7 @@ function calculateLoanSchedule(principalValue, durationMonthsValue, product, dra
     outstandingPrincipal = roundCurrency(outstandingPrincipal - principalPayment);
     installments.push({
       installment: index + 1,
-      dueDate: formatDate(dueDate),
+      dueDate: formatISODate(dueDate),
       daysInPeriod,
       openingPrincipal,
       principal: principalPayment,
@@ -822,6 +949,9 @@ function calculateLoanSchedule(principalValue, durationMonthsValue, product, dra
   return {
     principal,
     durationMonths,
+    repaymentFrequency,
+    repaymentFrequencyLabel: getRepaymentFrequencyLabel(repaymentFrequency),
+    repaymentDateDescription: getRepaymentDateDescription(repaymentFrequency),
     annualRate,
     rateDescription: terms.dailyRate
       ? "48% per annum (4% monthly equivalent), calculated daily on the original principal"
@@ -830,7 +960,7 @@ function calculateLoanSchedule(principalValue, durationMonthsValue, product, dra
     installments,
     totalInterest,
     totalRepayment,
-    averageRepayment: roundCurrency(totalRepayment / durationMonths)
+    averageRepayment: roundCurrency(totalRepayment / installments.length)
   };
 }
 
@@ -845,7 +975,9 @@ function calculateKeyFacts(customer) {
     principal,
     durationMonths,
     customer.loanProduct,
-    customer.drawdownDate
+    customer.drawdownDate,
+    customer.repaymentFrequency || "monthly",
+    customer.firstPaymentDate
   );
   const terms = getLoanProductTerms(customer.loanProduct, customer.mandatorySavingsPercent);
   const interest = schedule.totalInterest;
@@ -895,6 +1027,9 @@ const loanCalculations = {
   calculateMonthlyRepayment,
   calculateOfferLetterValues,
   getLoanProductTerms,
+  getRepaymentFrequencies,
+  getRepaymentFrequencyLabel,
+  getFirstRepaymentDate,
   getMaximumLoanDuration,
   addMonths,
   formatScheduleDate,
@@ -915,6 +1050,9 @@ const productInput = document.querySelector("#loan-product");
 const durationInput = document.querySelector("#loan-duration");
 const smeSavingsField = document.querySelector("#sme-savings-field");
 const smeSavingsInput = document.querySelector("#sme-savings-percent");
+const repaymentFrequencyField = document.querySelector("#repayment-frequency-field");
+const repaymentFrequencyInput = document.querySelector("#calculator-repayment-frequency");
+const averageRepaymentLabel = document.querySelector("#average-repayment-label");
 const startDateInput = document.querySelector("#loan-start-date");
 const productHint = document.querySelector("#product-hint");
 const errorMessage = document.querySelector("#calculator-error");
@@ -934,8 +1072,13 @@ function formatDate(value) {
 
 function updateProductRules() {
   const terms = globalThis.loanCalculations.getLoanProductTerms(productInput.value);
+  const availableFrequencies = globalThis.loanCalculations.getRepaymentFrequencies(productInput.value);
   durationInput.max = String(terms.maximumDuration);
   smeSavingsField.hidden = productInput.value !== "SME";
+  repaymentFrequencyField.hidden = availableFrequencies.length === 1;
+  if (!availableFrequencies.includes(repaymentFrequencyInput.value)) {
+    repaymentFrequencyInput.value = "monthly";
+  }
   const savingsPercent = productInput.value === "SME" ? smeSavingsInput.value || "30" : terms.mandatorySavingsPercent;
   const calculation = terms.dailyRate
     ? "4% monthly equivalent, calculated daily on the original principal"
@@ -978,6 +1121,7 @@ function showKeyFacts(facts, product, drawdownDate) {
         ["Loan product", product],
         ["Loan amount", formatCurrency(facts.principal)],
         ["Tenor", `${facts.durationMonths} months`],
+        ["Repayment frequency", facts.schedule.repaymentFrequencyLabel],
         ["Loan start date", formatDate(drawdownDate)],
         ["First repayment date", formatDate(facts.schedule.firstPaymentDate)],
         ["Interest rate", `${facts.interestRate * 100}% per annum`],
@@ -990,7 +1134,7 @@ function showKeyFacts(facts, product, drawdownDate) {
       rows: [
         ["Total amount to repay", formatCurrency(facts.totalRepayment)],
         ["Total interest", formatCurrency(facts.interest)],
-        ["Average monthly repayment", formatCurrency(facts.repaymentAmount)],
+        ["Average repayment per installment", formatCurrency(facts.repaymentAmount)],
         ["Annual percentage rate (APR)", `${facts.interestRate * 100}%`],
         ["Total cost of credit", formatCurrency(facts.totalCostOfCredit)]
       ]
@@ -1077,6 +1221,7 @@ calculatorForm.addEventListener("submit", (event) => {
   const amount = Number(amountInput.value.replace(/,/g, "").trim());
   const duration = Number(durationInput.value);
   const product = productInput.value;
+  const repaymentFrequency = repaymentFrequencyInput.value || "monthly";
   const isSharpSharp = product === "Sharp Sharp";
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -1101,13 +1246,15 @@ calculatorForm.addEventListener("submit", (event) => {
       amount,
       duration,
       product,
-      drawdownDate
+      drawdownDate,
+      repaymentFrequency
     );
     const keyFacts = globalThis.loanCalculations.calculateKeyFacts({
       recommendedAmount: amount,
       durationMonths: duration,
       loanProduct: product,
       mandatorySavingsPercent: product === "SME" ? Number(smeSavingsInput.value) : undefined,
+      repaymentFrequency,
       drawdownDate
     });
     currentCalculation = {
@@ -1115,9 +1262,11 @@ calculatorForm.addEventListener("submit", (event) => {
       product,
       durationMonths: duration,
       drawdownDate,
+      repaymentFrequency,
       mandatorySavingsPercent: product === "SME" ? Number(smeSavingsInput.value) : undefined
     };
-    document.querySelector("#result-title").textContent = `${product} repayment summary`;
+    averageRepaymentLabel.textContent = `Average repayment (${globalThis.loanCalculations.getRepaymentFrequencyLabel(repaymentFrequency).toLowerCase()})`;
+    document.querySelector("#result-title").textContent = `${product} repayment summary (${globalThis.loanCalculations.getRepaymentFrequencyLabel(repaymentFrequency)})`;
     document.querySelector("#average-repayment").textContent = formatCurrency(schedule.averageRepayment);
     document.querySelector("#total-interest").textContent = formatCurrency(schedule.totalInterest);
     document.querySelector("#total-repayment").textContent = formatCurrency(schedule.totalRepayment);
@@ -1141,8 +1290,13 @@ const trackerStatus = document.querySelector("#tracker-status");
 const notificationButton = document.querySelector("#enable-notifications");
 const reminderSyncButton = document.querySelector("#sync-reminders");
 const frequencyInput = document.querySelector("#repayment-frequency");
-const staggeredDatesField = document.querySelector("#staggered-dates-field");
-const staggeredDatesInput = document.querySelector("#staggered-dates");
+const trackerProductInput = document.querySelector("#customer-product");
+const trackerDurationInput = document.querySelector("#tracker-duration");
+const bookedDateInput = document.querySelector("#loan-booked-date");
+const firstRepaymentDateInput = document.querySelector("#first-repayment-date");
+const loanAmountInput = document.querySelector("#customer-amount");
+const loanDetailContent = document.querySelector("#loan-detail-content");
+const loanDetailTitle = document.querySelector("#loan-detail-title");
 const staffNameInput = document.querySelector("#staff-name");
 const staffBirthdayInput = document.querySelector("#staff-birthday");
 const staffGreeting = document.querySelector("#staff-greeting");
@@ -1240,6 +1394,11 @@ function localReminderSchedule() {
         frequency: loan.frequency,
         firstDueDate: loan.firstDueDate,
         nextDueDate: loan.nextDueDate,
+        ...(loan.durationMonths ? {
+          durationMonths: Number(loan.durationMonths),
+          bookedDate: loan.bookedDate,
+          scheduleAnchorDate: loan.scheduleAnchorDate || loan.firstDueDate
+        } : {}),
         paymentIndex: Number(loan.paymentIndex || 0),
         leadDays: Number(loan.leadDays),
         staggeredDates: loan.frequency === "staggered" ? loan.staggeredDates || [] : [],
@@ -1279,6 +1438,43 @@ function trackerToday() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+bookedDateInput.value = trackerToday();
+
+function populateFrequencyOptions(select, product, selectedFrequency, includeLegacy = false) {
+  const available = globalThis.loanCalculations.getRepaymentFrequencies(product);
+  if (includeLegacy && selectedFrequency === "staggered") available.push("staggered");
+  select.replaceChildren();
+  for (const value of available) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value === "staggered" ? "Existing staggered schedule" : globalThis.loanCalculations.getRepaymentFrequencyLabel(value);
+    select.append(option);
+  }
+  select.value = available.includes(selectedFrequency) ? selectedFrequency : "monthly";
+}
+
+function updateTrackerScheduleFields() {
+  const product = trackerProductInput.value || "";
+  populateFrequencyOptions(frequencyInput, product, frequencyInput.value);
+  trackerDurationInput.max = String(
+    product ? globalThis.loanCalculations.getMaximumLoanDuration(product) : 24
+  );
+  updateFirstRepaymentDate();
+}
+
+function updateFirstRepaymentDate() {
+  const bookedDate = bookedDateInput.value;
+  if (!parseDate(bookedDate) || bookedDate > trackerToday()) {
+    firstRepaymentDateInput.value = "";
+    return;
+  }
+  firstRepaymentDateInput.value = globalThis.loanCalculations.getFirstRepaymentDate(
+    bookedDate,
+    frequencyInput.value,
+    trackerToday()
+  );
+}
+
 function shiftTrackerDate(value, days) {
   const date = parseDate(value);
   if (!date) return "";
@@ -1286,31 +1482,64 @@ function shiftTrackerDate(value, days) {
   return date.toISOString().slice(0, 10);
 }
 
+function getLoanMaturityDate(loan) {
+  const bookedDate = parseDate(loan.bookedDate);
+  return bookedDate && Number.isInteger(Number(loan.durationMonths)) && Number(loan.durationMonths) > 0
+    ? formatDate(globalThis.loanCalculations.addMonths(bookedDate, Number(loan.durationMonths)))
+    : "";
+}
+
+function capLoanDueDate(loan, nextDate) {
+  const maturityDate = getLoanMaturityDate(loan);
+  if (!maturityDate) return nextDate;
+  if (loan.nextDueDate >= maturityDate) return "";
+  return nextDate > maturityDate ? maturityDate : nextDate;
+}
+
 function nextLoanDueDate(loan) {
   if (loan.frequency === "staggered") {
     const nextDate = (loan.staggeredDates || []).find((date) => date > loan.nextDueDate);
-    if (!nextDate) loan.complete = true;
     return nextDate || "";
   }
-  if (loan.frequency === "daily") return shiftTrackerDate(loan.nextDueDate, 1);
-  if (loan.frequency === "weekly") return shiftTrackerDate(loan.nextDueDate, 7);
-  const anchorDate = parseDate(loan.firstDueDate);
+  if (loan.frequency === "daily") return capLoanDueDate(loan, shiftTrackerDate(loan.nextDueDate, 1));
+  if (loan.frequency === "weekly") return capLoanDueDate(loan, shiftTrackerDate(loan.nextDueDate, 7));
+  if (loan.frequency === "biweekly") return capLoanDueDate(loan, shiftTrackerDate(loan.nextDueDate, 14));
+  const monthsPerPayment = {
+    monthly: 1,
+    bimonthly: 2,
+    quarterly: 3
+  }[loan.frequency] || 1;
+  const anchorDate = parseDate(loan.scheduleAnchorDate || loan.firstDueDate);
   if (!anchorDate) return "";
-  loan.paymentIndex = Number(loan.paymentIndex || 0) + 1;
-  const nextMonth = new Date(Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth() + loan.paymentIndex, 1));
+  const paymentIndex = Number(loan.paymentIndex || 0) + 1;
+  loan.paymentIndex = paymentIndex;
+  const nextMonth = new Date(Date.UTC(
+    anchorDate.getUTCFullYear(),
+    anchorDate.getUTCMonth() + paymentIndex * monthsPerPayment,
+    1
+  ));
   const lastDay = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0)).getUTCDate();
   nextMonth.setUTCDate(Math.min(anchorDate.getUTCDate(), lastDay));
-  return nextMonth.toISOString().slice(0, 10);
+  return capLoanDueDate(loan, nextMonth.toISOString().slice(0, 10));
 }
 
-function getNextDueDate(loan) {
+function getNextDueDate(loan, markComplete = false) {
   const today = trackerToday();
   while (!loan.complete && loan.nextDueDate && loan.nextDueDate < today) {
+    const maturityDate = getLoanMaturityDate(loan);
+    if (maturityDate && loan.nextDueDate >= maturityDate) {
+      if (markComplete) loan.complete = true;
+      return "";
+    }
     const nextDate = nextLoanDueDate(loan);
-    if (!nextDate) break;
+    if (!nextDate) {
+      if (markComplete) loan.complete = true;
+      return "";
+    }
     loan.nextDueDate = nextDate;
   }
-  return loan.complete ? "" : loan.nextDueDate;
+  if (loan.complete) return "";
+  return loan.nextDueDate;
 }
 
 const holidayNames = {
@@ -1400,6 +1629,18 @@ function formatTrackerAmount(value) {
   return `₦${Number(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function formatRepaymentFrequency(frequency) {
+  return {
+    daily: "Daily",
+    weekly: "Weekly",
+    biweekly: "Every 2 weeks",
+    monthly: "Monthly",
+    bimonthly: "Every 2 months",
+    quarterly: "Quarterly",
+    staggered: "Staggered dates"
+  }[frequency] || frequency;
+}
+
 function ringReminder() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1450,7 +1691,14 @@ function checkLoanReminders() {
   const today = trackerToday();
   let changed = false;
   for (const loan of trackerData.loans) {
-    const dueDate = getNextDueDate(loan);
+    const previousNextDueDate = loan.nextDueDate;
+    const previousPaymentIndex = loan.paymentIndex;
+    const wasComplete = loan.complete === true;
+    const dueDate = getNextDueDate(loan, true);
+    if (previousNextDueDate !== loan.nextDueDate || previousPaymentIndex !== loan.paymentIndex
+        || wasComplete !== (loan.complete === true)) {
+      changed = true;
+    }
     if (!dueDate) continue;
     loan.firedEvents ||= [];
     loan.acknowledgedEvents ||= [];
@@ -1487,6 +1735,211 @@ function makeLoanDetail(label, value) {
   return item;
 }
 
+function buildTrackerSchedule(loan, frequency = loan.frequency, firstPaymentDate = loan.scheduleAnchorDate || loan.firstDueDate) {
+  return globalThis.loanCalculations.calculateLoanSchedule(
+    loan.amount,
+    loan.durationMonths,
+    loan.product,
+    loan.bookedDate,
+    frequency,
+    firstPaymentDate
+  );
+}
+
+function appendTrackerSchedule(schedule) {
+  const section = document.createElement("section");
+  section.className = "loan-detail-schedule";
+  const heading = document.createElement("h3");
+  heading.textContent = `Full repayment schedule (${schedule.installments.length} instalments)`;
+  const scroll = document.createElement("div");
+  scroll.className = "schedule-scroll";
+  const table = document.createElement("table");
+  table.className = "schedule-table";
+  const header = document.createElement("tr");
+  for (const label of ["#", "Due date", "Days", "Principal", "Interest", "Payment", "Balance"]) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = label;
+    header.append(cell);
+  }
+  const tableHead = document.createElement("thead");
+  tableHead.append(header);
+  const tableBody = document.createElement("tbody");
+  for (const payment of schedule.installments) {
+    const row = document.createElement("tr");
+    const values = [
+      payment.installment,
+      formatTrackerDate(payment.dueDate),
+      `${payment.daysInPeriod} days`,
+      formatTrackerAmount(payment.principal),
+      formatTrackerAmount(payment.interest),
+      formatTrackerAmount(payment.total),
+      formatTrackerAmount(payment.outstandingPrincipal)
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    tableBody.append(row);
+  }
+  table.append(tableHead, tableBody);
+  scroll.append(table);
+  section.append(heading, scroll);
+  loanDetailContent.append(section);
+}
+
+function appendLoanTermForm(loan) {
+  const heading = document.createElement("h3");
+  heading.className = "schedule-heading";
+  heading.textContent = "Complete this loan's schedule details";
+  const description = document.createElement("p");
+  description.className = "section-description";
+  description.textContent = "The booking date and loan term are needed to calculate all remaining repayments. These details are requested only once.";
+  const form = document.createElement("form");
+  form.className = "loan-detail-form";
+  form.dataset.loanTermForm = loan.id;
+  if (!loan.bookedDate) {
+    const bookedDate = document.createElement("label");
+    bookedDate.className = "field";
+    bookedDate.innerHTML = '<span>Date loan was booked</span><input name="bookedDate" type="date" required />';
+    form.append(bookedDate);
+  }
+  const duration = document.createElement("label");
+  duration.className = "field";
+  duration.innerHTML = '<span>Loan term (months)</span><input name="durationMonths" type="number" min="1" step="1" required />';
+  const durationInput = duration.querySelector("input");
+  durationInput.max = String(globalThis.loanCalculations.getMaximumLoanDuration(loan.product));
+  form.append(duration);
+  const status = document.createElement("p");
+  status.className = "loan-detail-form-status";
+  status.setAttribute("role", "alert");
+  const actions = document.createElement("div");
+  actions.className = "loan-detail-form-actions";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "primary-button";
+  save.textContent = "Save schedule details";
+  actions.append(save);
+  form.append(status, actions);
+  loanDetailContent.append(heading, description, form);
+}
+
+function showLoanDetails(loan) {
+  loanDetailTitle.textContent = loan.customerName || "Loan details";
+  loanDetailContent.replaceChildren();
+  const details = document.createElement("div");
+  details.className = "loan-meta";
+  const dueDate = getNextDueDate(loan);
+  details.append(
+    makeLoanDetail("Product", loan.product || "Not recorded"),
+    makeLoanDetail("Amount", formatTrackerAmount(loan.amount)),
+    makeLoanDetail("Date loan was booked", loan.bookedDate ? formatTrackerDate(loan.bookedDate) : "Not recorded"),
+    makeLoanDetail("Loan term", loan.durationMonths
+      ? `${loan.durationMonths} ${Number(loan.durationMonths) === 1 ? "month" : "months"}`
+      : "Not recorded"),
+    makeLoanDetail("Phone", loan.phone || "Not recorded"),
+    makeLoanDetail("Address", loan.address || "Not recorded"),
+    makeLoanDetail("Repayment frequency", formatRepaymentFrequency(loan.frequency)),
+    makeLoanDetail("First repayment", formatTrackerDate(loan.firstDueDate)),
+    makeLoanDetail("Next repayment", dueDate ? formatTrackerDate(dueDate) : "Schedule complete"),
+    makeLoanDetail("Advance alert", `${loan.leadDays} day${Number(loan.leadDays) === 1 ? "" : "s"} before, plus due day`)
+  );
+  loanDetailContent.append(details);
+
+  const plan = document.createElement("p");
+  plan.className = "loan-detail-plan";
+  plan.textContent = `Repayment plan: ${formatRepaymentFrequency(loan.frequency)} repayments starting ${formatTrackerDate(loan.scheduleAnchorDate || loan.firstDueDate)}.`;
+  loanDetailContent.append(plan);
+  if (!loan.bookedDate || !loan.durationMonths) {
+    appendLoanTermForm(loan);
+  } else if (loan.frequency === "staggered") {
+    const scheduleNote = document.createElement("p");
+    scheduleNote.className = "loan-detail-plan";
+    scheduleNote.textContent = `This existing custom schedule has ${(loan.staggeredDates || []).length} repayment dates. Select a regular frequency in Edit repayment settings to calculate installment amounts.`;
+    loanDetailContent.append(scheduleNote);
+  } else {
+    try {
+      const schedule = buildTrackerSchedule(loan);
+      plan.textContent = `Repayment plan: ${schedule.repaymentFrequencyLabel} repayments from ${formatTrackerDate(schedule.firstPaymentDate)} through ${formatTrackerDate(schedule.installments[schedule.installments.length - 1].dueDate)} (${schedule.installments.length} instalments).`;
+      appendTrackerSchedule(schedule);
+    } catch (error) {
+      const scheduleError = document.createElement("p");
+      scheduleError.className = "loan-detail-form-status";
+      scheduleError.setAttribute("role", "alert");
+      scheduleError.textContent = `The repayment schedule could not be calculated: ${error.message}`;
+      loanDetailContent.append(scheduleError);
+    }
+  }
+
+  const activeAlerts = (loan.firedEvents || []).filter((id) => !(loan.acknowledgedEvents || []).includes(id));
+  for (const eventId of activeAlerts) {
+    const due = eventId.slice(0, 10);
+    const alert = document.createElement("div");
+    alert.className = "loan-alert";
+    const text = document.createElement("span");
+    text.textContent = eventId.endsWith(":due")
+      ? `Due today: ${formatTrackerDate(due)}`
+      : `Advance reminder: due ${formatTrackerDate(due)}`;
+    const stop = document.createElement("button");
+    stop.type = "button";
+    stop.className = "loan-action";
+    stop.dataset.acknowledge = eventId;
+    stop.dataset.loanId = loan.id;
+    stop.textContent = "Stop this alert";
+    alert.append(text, stop);
+    loanDetailContent.append(alert);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "loan-actions";
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "loan-action";
+  edit.dataset.editLoanSettings = loan.id;
+  edit.textContent = "Edit repayment settings";
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "loan-action delete";
+  remove.dataset.deleteLoan = loan.id;
+  remove.textContent = "Delete loan";
+  actions.append(edit, remove);
+  loanDetailContent.append(actions);
+  showScreen("loan-detail-screen");
+}
+
+function showLoanSettingsForm(loan) {
+  loanDetailContent.querySelector("[data-edit-loan-form]")?.remove();
+  const form = document.createElement("form");
+  form.className = "loan-detail-form";
+  form.dataset.editLoanForm = loan.id;
+  const frequencyLabel = document.createElement("label");
+  frequencyLabel.className = "field";
+  frequencyLabel.innerHTML = '<span>Repayment frequency</span><select name="frequency" required></select>';
+  populateFrequencyOptions(frequencyLabel.querySelector("select"), loan.product || "", loan.frequency, true);
+  const leadLabel = document.createElement("label");
+  leadLabel.className = "field";
+  leadLabel.innerHTML = '<span>Advance reminder</span><select name="leadDays" required><option value="1">1 day before, and on due date</option><option value="3">3 days before, and on due date</option></select>';
+  leadLabel.querySelector("select").value = String(loan.leadDays);
+  const status = document.createElement("p");
+  status.className = "loan-detail-form-status";
+  status.setAttribute("role", "alert");
+  const actions = document.createElement("div");
+  actions.className = "loan-detail-form-actions";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "text-button";
+  cancel.dataset.cancelLoanEdit = loan.id;
+  cancel.textContent = "Cancel";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "primary-button";
+  save.textContent = "Save settings";
+  actions.append(cancel, save);
+  form.append(frequencyLabel, leadLabel, status, actions);
+  loanDetailContent.append(form);
+}
+
 function renderLoans() {
   loanList.replaceChildren();
   document.querySelector("#loan-count").textContent = `(${trackerData.loans.length})`;
@@ -1506,54 +1959,27 @@ function renderLoans() {
     heading.className = "loan-item-heading";
     const name = document.createElement("h3");
     name.textContent = loan.customerName;
-    const amount = document.createElement("span");
-    amount.className = "loan-amount";
-    amount.textContent = formatTrackerAmount(loan.amount);
-    heading.append(name, amount);
+    heading.append(name);
     const details = document.createElement("div");
     details.className = "loan-meta";
     details.append(
-      makeLoanDetail("Product applied for", loan.product || "Not recorded"),
-      makeLoanDetail("Phone", loan.phone),
-      makeLoanDetail("Address", loan.address),
-      makeLoanDetail("Frequency", loan.frequency === "staggered" ? "Staggered" : loan.frequency),
-      makeLoanDetail("Next repayment", dueDate ? formatTrackerDate(dueDate) : "Schedule complete"),
-      makeLoanDetail("Advance alert", `${loan.leadDays} day${Number(loan.leadDays) === 1 ? "" : "s"} before, plus due day`)
+      makeLoanDetail("Product", loan.product || "Not recorded"),
+      makeLoanDetail("Next repayment", dueDate ? formatTrackerDate(dueDate) : "Schedule complete")
     );
     card.append(heading, details);
 
-    const activeAlerts = (loan.firedEvents || []).filter((id) => !(loan.acknowledgedEvents || []).includes(id));
-    for (const eventId of activeAlerts) {
-      const due = eventId.slice(0, 10);
-      const alert = document.createElement("div");
-      alert.className = "loan-alert";
-      const text = document.createElement("span");
-      text.textContent = eventId.endsWith(":due") ? `Due today: ${formatTrackerDate(due)}` : `Advance reminder: due ${formatTrackerDate(due)}`;
-      const stop = document.createElement("button");
-      stop.type = "button";
-      stop.className = "loan-action";
-      stop.dataset.acknowledge = eventId;
-      stop.dataset.loanId = loan.id;
-      stop.textContent = "Stop this alert";
-      alert.append(text, stop);
-      card.append(alert);
-    }
-
-    const actions = document.createElement("div");
-    actions.className = "loan-actions";
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "loan-action delete";
-    remove.dataset.deleteLoan = loan.id;
-    remove.textContent = "Delete loan";
-    actions.append(remove);
-    card.append(actions);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "loan-open-button";
+    open.dataset.viewLoan = loan.id;
+    open.textContent = "View full details";
+    card.append(open);
     loanList.append(card);
   }
 }
 
 updateStaffGreeting();
-renderLoans();
+clearAppBadge();
 checkLoanReminders();
 if (!hasCompletedStaffProfileSetup()) openStaffProfile();
 setInterval(() => {
@@ -1606,31 +2032,65 @@ staffProfileForm.addEventListener("submit", (event) => {
   staffProfileDialog.close();
 });
 
-frequencyInput.addEventListener("change", () => {
-  const staggered = frequencyInput.value === "staggered";
-  staggeredDatesField.hidden = !staggered;
-  staggeredDatesInput.required = staggered;
+trackerProductInput.addEventListener("change", updateTrackerScheduleFields);
+frequencyInput.addEventListener("change", updateFirstRepaymentDate);
+bookedDateInput.addEventListener("change", updateFirstRepaymentDate);
+updateTrackerScheduleFields();
+
+loanAmountInput.addEventListener("focus", () => {
+  loanAmountInput.value = loanAmountInput.value.replace(/,/g, "");
+});
+
+loanAmountInput.addEventListener("blur", () => {
+  const amount = Number(loanAmountInput.value.replace(/,/g, "").trim());
+  if (loanAmountInput.value.trim() && Number.isFinite(amount)) {
+    loanAmountInput.value = amount.toLocaleString("en-NG", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
 });
 
 trackerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const amountValue = document.querySelector("#customer-amount").value.replace(/,/g, "").trim();
-  const amount = Number(amountValue);
-  const firstDueDate = document.querySelector("#first-repayment-date").value;
-  if (!Number.isFinite(amount) || amount <= 0 || !parseDate(firstDueDate) || firstDueDate < trackerToday()) {
-    showTrackerStatus("Enter a positive amount and a valid repayment date today or later.", "error");
+  const rawAmount = loanAmountInput.value.trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(rawAmount)) {
+    showTrackerStatus("Enter a positive amount using valid comma separators and up to two decimal places.", "error");
     return;
   }
-  let staggeredDates = [];
-  if (frequencyInput.value === "staggered") {
-    staggeredDates = [...new Set(staggeredDatesInput.value.split(/[\s,]+/).map((date) => date.trim()).filter(Boolean))].sort();
-    if (!staggeredDates.length || staggeredDates.some((date) => !parseDate(date) || date < trackerToday()) || !staggeredDates.includes(firstDueDate)) {
-      showTrackerStatus("Enter valid staggered dates from today onward and include the first repayment date.", "error");
-      return;
-    }
+  const amountValue = rawAmount.replace(/,/g, "");
+  const amount = Number(amountValue);
+  const bookedDate = bookedDateInput.value;
+  const firstDueDate = firstRepaymentDateInput.value;
+  const durationMonths = Number(trackerDurationInput.value);
+  const selectedProduct = trackerProductInput.value;
+  const maximumDuration = selectedProduct
+    ? globalThis.loanCalculations.getMaximumLoanDuration(selectedProduct)
+    : 0;
+  if (!Number.isFinite(amount) || amount <= 0 || !parseDate(bookedDate) || bookedDate > trackerToday()
+      || !parseDate(firstDueDate) || firstDueDate < trackerToday() || firstDueDate < bookedDate
+      || !Number.isInteger(durationMonths) || durationMonths < 1
+      || durationMonths > maximumDuration
+      || !selectedProduct
+      || !globalThis.loanCalculations.getRepaymentFrequencies(selectedProduct).includes(frequencyInput.value)) {
+    showTrackerStatus("Enter a positive amount, a valid loan term, and valid booking and repayment dates for the selected product.", "error");
+    return;
   }
 
   const formData = new FormData(trackerForm);
+  try {
+    globalThis.loanCalculations.calculateLoanSchedule(
+      amount,
+      durationMonths,
+      String(formData.get("product")),
+      bookedDate,
+      frequencyInput.value,
+      firstDueDate
+    );
+  } catch (error) {
+    showTrackerStatus(error.message || "Could not calculate the repayment schedule.", "error");
+    return;
+  }
   const loan = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     customerName: String(formData.get("customerName")).trim(),
@@ -1638,12 +2098,14 @@ trackerForm.addEventListener("submit", async (event) => {
     address: String(formData.get("address")).trim(),
     product: String(formData.get("product")).trim(),
     amount,
+    bookedDate,
+    durationMonths,
     frequency: frequencyInput.value,
     firstDueDate,
     nextDueDate: firstDueDate,
     paymentIndex: 0,
     leadDays: Number(formData.get("leadDays")),
-    staggeredDates,
+    staggeredDates: [],
     firedEvents: [],
     acknowledgedEvents: []
   };
@@ -1653,9 +2115,11 @@ trackerForm.addEventListener("submit", async (event) => {
     return;
   }
   trackerForm.reset();
+  updateTrackerScheduleFields();
   frequencyInput.value = "monthly";
-  staggeredDatesField.hidden = true;
-  staggeredDatesInput.required = false;
+  trackerDurationInput.value = "12";
+  bookedDateInput.value = trackerToday();
+  updateFirstRepaymentDate();
   showTrackerStatus("Repayment reminder saved on this device.", "success");
   if (alarmAudio?.state === "suspended") alarmAudio.resume();
   scheduleReminderSync();
@@ -1664,14 +2128,36 @@ trackerForm.addEventListener("submit", async (event) => {
 });
 
 loanList.addEventListener("click", (event) => {
+  const openButton = event.target.closest("[data-view-loan]");
+  if (openButton) {
+    const loan = trackerData.loans.find((item) => item.id === openButton.dataset.viewLoan);
+    if (loan) showLoanDetails(loan);
+  }
+});
+
+loanDetailContent.addEventListener("click", (event) => {
+  const editButton = event.target.closest("[data-edit-loan-settings]");
+  if (editButton) {
+    const loan = trackerData.loans.find((item) => item.id === editButton.dataset.editLoanSettings);
+    if (loan) showLoanSettingsForm(loan);
+    return;
+  }
+  const cancelButton = event.target.closest("[data-cancel-loan-edit]");
+  if (cancelButton) {
+    const loan = trackerData.loans.find((item) => item.id === cancelButton.dataset.cancelLoanEdit);
+    if (loan) showLoanDetails(loan);
+    return;
+  }
   const stopButton = event.target.closest("[data-acknowledge]");
   if (stopButton) {
     const loan = trackerData.loans.find((item) => item.id === stopButton.dataset.loanId);
     if (loan) {
       loan.acknowledgedEvents ||= [];
-      if (!loan.acknowledgedEvents.includes(stopButton.dataset.acknowledge)) loan.acknowledgedEvents.push(stopButton.dataset.acknowledge);
+      if (!loan.acknowledgedEvents.includes(stopButton.dataset.acknowledge)) {
+        loan.acknowledgedEvents.push(stopButton.dataset.acknowledge);
+      }
       saveTrackerData();
-      renderLoans();
+      showLoanDetails(loan);
     }
     return;
   }
@@ -1681,7 +2167,103 @@ loanList.addEventListener("click", (event) => {
     saveTrackerData();
     scheduleReminderSync();
     renderLoans();
+    showScreen("tracker-screen");
   }
+});
+
+loanDetailContent.addEventListener("submit", (event) => {
+  const settingsForm = event.target.closest("[data-edit-loan-form]");
+  const termForm = event.target.closest("[data-loan-term-form]");
+  if (!settingsForm && !termForm) return;
+  event.preventDefault();
+
+  const form = settingsForm || termForm;
+  const loanId = settingsForm ? settingsForm.dataset.editLoanForm : termForm.dataset.loanTermForm;
+  const loan = trackerData.loans.find((item) => item.id === loanId);
+  if (!loan) return;
+  const formData = new FormData(form);
+  const status = form.querySelector(".loan-detail-form-status");
+
+  if (termForm) {
+    const bookedDate = loan.bookedDate || String(formData.get("bookedDate") || "");
+    const durationMonths = Number(formData.get("durationMonths"));
+    const validDuration = Number.isInteger(durationMonths) && durationMonths > 0;
+    const maturityDate = parseDate(bookedDate) && validDuration
+      ? formatDate(globalThis.loanCalculations.addMonths(parseDate(bookedDate), durationMonths))
+      : "";
+    if (!parseDate(bookedDate) || bookedDate > trackerToday()
+        || !validDuration
+        || durationMonths > globalThis.loanCalculations.getMaximumLoanDuration(loan.product)
+        || !parseDate(loan.firstDueDate) || loan.firstDueDate < bookedDate || loan.firstDueDate > maturityDate) {
+      status.textContent = "Enter a valid booking date and a loan term that includes the first repayment.";
+      return;
+    }
+
+    const previous = { bookedDate: loan.bookedDate, durationMonths: loan.durationMonths };
+    loan.bookedDate = bookedDate;
+    loan.durationMonths = durationMonths;
+    try {
+      if (loan.frequency !== "staggered") buildTrackerSchedule(loan);
+    } catch (error) {
+      loan.bookedDate = previous.bookedDate;
+      loan.durationMonths = previous.durationMonths;
+      status.textContent = error.message || "Could not calculate the repayment schedule.";
+      return;
+    }
+    if (!saveTrackerData()) {
+      loan.bookedDate = previous.bookedDate;
+      loan.durationMonths = previous.durationMonths;
+      status.textContent = "Could not save the loan details on this device.";
+      return;
+    }
+    scheduleReminderSync();
+    showLoanDetails(loan);
+    return;
+  }
+
+  const frequency = String(formData.get("frequency"));
+  const leadDays = Number(formData.get("leadDays"));
+  const available = globalThis.loanCalculations.getRepaymentFrequencies(loan.product || "");
+  if (!(available.includes(frequency) || (frequency === "staggered" && loan.frequency === "staggered"))
+      || ![1, 3].includes(leadDays)) {
+    status.textContent = "Choose a valid repayment frequency and advance reminder.";
+    return;
+  }
+
+  const previous = {
+    frequency: loan.frequency,
+    leadDays: loan.leadDays,
+    scheduleAnchorDate: loan.scheduleAnchorDate,
+    nextDueDate: loan.nextDueDate,
+    paymentIndex: loan.paymentIndex,
+    staggeredDates: loan.staggeredDates
+  };
+  if (frequency !== loan.frequency && frequency !== "staggered") {
+    const nextDueDate = getNextDueDate(loan);
+    if (nextDueDate && !loan.complete) {
+      try {
+        if (loan.durationMonths && loan.bookedDate) {
+          buildTrackerSchedule(loan, frequency, nextDueDate);
+        }
+      } catch (error) {
+        status.textContent = error.message || "Could not calculate the updated repayment schedule.";
+        return;
+      }
+      loan.scheduleAnchorDate = nextDueDate;
+      loan.nextDueDate = nextDueDate;
+      loan.paymentIndex = 0;
+    }
+    loan.frequency = frequency;
+    loan.staggeredDates = [];
+  }
+  loan.leadDays = leadDays;
+  if (!saveTrackerData()) {
+    Object.assign(loan, previous);
+    status.textContent = "Could not save the repayment settings on this device.";
+    return;
+  }
+  scheduleReminderSync();
+  showLoanDetails(loan);
 });
 
 async function updateNotificationButton() {

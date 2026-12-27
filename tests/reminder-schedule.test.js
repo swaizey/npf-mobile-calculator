@@ -28,6 +28,53 @@ test("catches up an overdue monthly schedule using the anchored day", () => {
   ]);
 });
 
+test("catches up biweekly schedules every fourteen days", () => {
+  assert.deepEqual(getDueEvents([reminder({
+    frequency: "biweekly",
+    firstDueDate: "2026-12-24",
+    nextDueDate: "2026-12-24",
+    leadDays: 1
+  })], "2027-01-07"), [
+    { reminderId: "loan-123", dueDate: "2027-01-07", kind: "due", leadDays: 1 }
+  ]);
+});
+
+test("keeps two-month and quarterly schedules anchored to the first due date", () => {
+  assert.deepEqual(getDueEvents([reminder({
+    frequency: "bimonthly",
+    firstDueDate: "2026-01-31",
+    nextDueDate: "2026-01-31",
+    leadDays: 1
+  })], "2026-03-31"), [
+    { reminderId: "loan-123", dueDate: "2026-03-31", kind: "due", leadDays: 1 }
+  ]);
+  assert.deepEqual(getDueEvents([reminder({
+    frequency: "quarterly",
+    firstDueDate: "2026-01-31",
+    nextDueDate: "2026-01-31",
+    leadDays: 1
+  })], "2026-04-30"), [
+    { reminderId: "loan-123", dueDate: "2026-04-30", kind: "due", leadDays: 1 }
+  ]);
+});
+
+test("caps due dates at maturity and stops reminders after the final payment", () => {
+  const loan = reminder({
+    frequency: "monthly",
+    firstDueDate: "2026-01-15",
+    nextDueDate: "2026-01-15",
+    paymentIndex: 0,
+    leadDays: 1,
+    bookedDate: "2026-01-01",
+    durationMonths: 1,
+    scheduleAnchorDate: "2026-01-15"
+  });
+  assert.deepEqual(getDueEvents([loan], "2026-01-31"), [
+    { reminderId: "loan-123", dueDate: "2026-02-01", kind: "advance", leadDays: 1 }
+  ]);
+  assert.deepEqual(getDueEvents([loan], "2026-02-02"), []);
+});
+
 test("catches up daily schedules without repeating missed advance alerts", () => {
   assert.deepEqual(getDueEvents([reminder({
     frequency: "daily",
